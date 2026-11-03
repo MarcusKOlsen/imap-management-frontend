@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 import "./App.css";
@@ -78,7 +77,10 @@ function App() {
         />
       </div>
 
-      <div className="flex justify-center items-center gap-5 h-12 bg-[#2c313a] shrink-0 z-10" id="levels">
+      <div
+        className="flex justify-center items-center gap-5 h-12 bg-[#2c313a] shrink-0 z-10"
+        id="levels"
+      >
         {levels.map((level) => (
           <button
             key={level}

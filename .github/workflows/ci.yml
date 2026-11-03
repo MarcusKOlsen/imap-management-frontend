@@ -18,9 +18,13 @@ jobs:
         with:
           node-version: 20.x
           cache: "npm"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@mithe24"
 
       - name: Install dependencies
         run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Format check
         run: npx prettier --check .
