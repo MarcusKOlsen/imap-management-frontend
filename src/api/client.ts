@@ -4,16 +4,24 @@ async function apiRequest<T>(
     endpoint: string,
     params: RequestInit = {}
 ): Promise<T> {
+    const isFormData = params.body instanceof FormData;
+
     const response = await fetch(`${BASE_URL}${endpoint}`, {
         ...params,
         headers: {
-            "Content-Type": "application/json",
+            ...(isFormData ? {} : {
+                "Content-Type": "application/json",
+            }),
             ...params.headers,
         },
     });
 
     if (!response.ok) {
         throw new Error(`Error with API: ${response.status}`);
+    }
+
+    if (response.status === 204) {
+        return undefined as T;
     }
 
     return response.json() as Promise<T>;
