@@ -1,10 +1,11 @@
-const BASE_URL = import.meta.env.API_URL
+const BASE_URL = import.meta.env.VITE_API_URL
 
 async function apiRequest<T>(
     endpoint: string,
     params: RequestInit = {}
 ): Promise<T> {
     const isFormData = params.body instanceof FormData;
+    console.log(`Attempting fetch to: ${BASE_URL}${endpoint}`);
 
     const response = await fetch(`${BASE_URL}${endpoint}`, {
         ...params,
