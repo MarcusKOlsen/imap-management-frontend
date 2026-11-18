@@ -17,7 +17,8 @@ async function apiRequest<T>(
     });
 
     if (!response.ok) {
-        throw new Error(`Error with API: ${response.status}`);
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message || `Error with API: ${response.status}`);
     }
 
     if (response.status === 204) {
