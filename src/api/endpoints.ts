@@ -14,11 +14,12 @@ export const ENDPOINTS = {
     listBuildings: "/staff/buildings",
 
     listUsers: "/staff/users",
+  },
 
   rooms: {
     public: {
       search: "/rooms",
-      get: (id: number) => `/rooms/${id}`,
+      get: (token: string) => `/rooms/${token}`,
       reportIssue: (token: string) => `/rooms/${token}/issues`,
     },
 
@@ -29,8 +30,6 @@ export const ENDPOINTS = {
       delete: (id: number) => `/staff/rooms/${id}`,
       getQr: (id: number) => `/staff/rooms/${id}/qr`,
     },
-  },
-
   },
   
   issues: {
@@ -48,5 +47,5 @@ export const ENDPOINTS = {
       addNote: (id: number) => `issues/${id}/notes`, 
       claim: (id: number) => `issues/${id}/claim`,
     },
-  },
+  }
 } as const
