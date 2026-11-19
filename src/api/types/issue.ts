@@ -117,8 +117,8 @@ export interface IssueStatusOut {
   category: IssueCategory;
   status: IssueStatus;
   room: RoomOut;
-  created_at: string; // date-time
-  updated_at: string; // date-time
+  created_at: string;
+  updated_at: string;
 }
 
 export interface PagedIssueOut {
