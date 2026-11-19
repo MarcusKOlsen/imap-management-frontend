@@ -31,21 +31,22 @@ export const ENDPOINTS = {
       getQr: (id: number) => `/staff/rooms/${id}/qr`,
     },
   },
-  
+
   issues: {
     public: {
       report: (token: string) => `/rooms/${token}/issues`,
       track: (token: string) => `/reports/${token}`,
       uploadPhoto: (token: string) => `reports/${token}/photos`,
-      getPhoto: (issueId: number, photoId: number) => `/issues/${issueId}/photos/${photoId}`,
+      getPhoto: (issueId: number, photoId: number) =>
+        `/issues/${issueId}/photos/${photoId}`,
     },
 
     staff: {
       list: "/issues",
       get: (id: number) => `/issues/${id}`,
       update: (id: number) => `issues/${id}`,
-      addNote: (id: number) => `issues/${id}/notes`, 
+      addNote: (id: number) => `issues/${id}/notes`,
       claim: (id: number) => `issues/${id}/claim`,
     },
-  }
-} as const
+  },
+} as const;

@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 
@@ -44,9 +43,7 @@ function MapComponent() {
 
         console.error("Map init failed:", err);
 
-        setError(
-          err instanceof Error ? err.message : "Unknown error"
-        );
+        setError(err instanceof Error ? err.message : "Unknown error");
       }
     })();
 
@@ -71,7 +68,6 @@ function MapComponent() {
     return () => observer.disconnect();
   }, []);
 
-  
   function changeLevel(level: number) {
     mapRef.current?.setLevel(level);
     setActiveLevel(level);
@@ -79,7 +75,6 @@ function MapComponent() {
 
   return (
     <main className="relative w-full h-full min-w-0 min-h-0 overflow-hidden">
-
       <canvas
         ref={canvasRef}
         className="block w-full h-full touch-none select-none"
@@ -87,11 +82,13 @@ function MapComponent() {
 
       {/* Levels buttons */}
       {levels.length > 0 && (
-        <div className="
+        <div
+          className="
             fixed z-20 flex gap-2 p-1.5 bg-yale-blue/95 backdrop-blur-sm
             bottom-6 left-1/2 -translate-x-1/2 flex-row
             md:inset-auto md:top-1/2 md:right-0 md:-translate-y-1/2 md:flex-col
-        ">
+        "
+        >
           {levels.map((level) => {
             const isActive = activeLevel === level;
 
@@ -119,7 +116,6 @@ function MapComponent() {
           {error}
         </div>
       )}
-
     </main>
   );
 }

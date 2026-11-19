@@ -1,4 +1,3 @@
-
 import MapComponent from "./components/MapComponent";
 import LoginTestComponent from "./components/LoginTestComponent";
 import "./App.css";
