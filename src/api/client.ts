@@ -9,7 +9,7 @@ async function apiRequest<T>(
   const url = new URL(`${BASE_URL}${endpoint}`);
 
   const token = localStorage.getItem("accessToken");
-  
+
   // Append query to endpoint
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
@@ -31,7 +31,7 @@ async function apiRequest<T>(
         ? {}
         : {
             "Content-Type": "application/json",
-            ...BASE_URL(token && {
+            ...(token && {
               Authorization: `Bearer ${token}`,
             })
           }),
