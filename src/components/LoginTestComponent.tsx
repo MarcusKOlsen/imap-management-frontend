@@ -53,13 +53,14 @@ export default function LoginFields() {
   };
 
   return (
-    <>
-      <form onSubmit={handleSubmit}>
+    <div className="min-h-screen flex flex-col items-center justify-center p-6">
+      <form  onSubmit={handleSubmit}>
         {error && <div style={{ color: "red" }}>{error}</div>}
 
         <div>
           <label htmlFor="username">Username</label>
           <input
+            className="border m-2"
             type="text"
             id="username"
             name="username"
@@ -72,6 +73,7 @@ export default function LoginFields() {
         <div>
           <label htmlFor="password">Password</label>
           <input
+            className="border m-2"
             type="password"
             id="password"
             name="password"
@@ -81,12 +83,12 @@ export default function LoginFields() {
           />
         </div>
 
-        <button type="submit" disabled={isLoading}>
+        <button className="border min-w-sm mt-2" type="submit" disabled={isLoading}>
           {isLoading ? "Logging in..." : "Login"}
         </button>
       </form>
 
-      <button type="button" onClick={handleGetMe} disabled={isMeLoading}>
+      <button className="border min-w-sm mt-2" type="button" onClick={handleGetMe} disabled={isMeLoading}>
         {isMeLoading ? "Loading..." : "Me"}
       </button>
 
@@ -98,6 +100,6 @@ export default function LoginFields() {
           <p>Role: {meData.role}</p>
         </div>
       )}
-    </>
+    </div>
   );
 }
