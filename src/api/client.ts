@@ -1,10 +1,15 @@
 const BASE_URL = import.meta.env.VITE_API_URL;
 
+type ApiRequestParams = RequestInit & {
+  query?: Record<string, any>;
+  responseType?: "json" | "blob" | "text";
+};
+
 async function apiRequest<T>(
   endpoint: string,
-  params: RequestInit & { query?: Record<string, any> } = {},
+  params: ApiRequestParams = {},
 ): Promise<T> {
-  const { query, ...requestParams } = params;
+  const { query, responseType= "json", ...requestParams } = params;
 
   const url = new URL(`${BASE_URL}${endpoint}`);
 
@@ -21,22 +26,20 @@ async function apiRequest<T>(
     });
   }
 
-  // For photos and stuff other than JSON
+  // For photos
   const isFormData = requestParams.body instanceof FormData;
 
   const response = await fetch(url.toString(), {
     ...requestParams,
     headers: {
-      ...(isFormData
-        ? {}
-        : {
-            "Content-Type": "application/json",
-            ...(token && {
-              Authorization: `Bearer ${token}`,
-            }),
-          }),
-      ...requestParams.headers,
-    },
+    ...(token && {
+      Authorization: `Bearer ${token}`,
+    }),
+    ...(!isFormData && {
+      "Content-Type": "application/json",
+    }),
+    ...requestParams.headers,
+},
   });
 
   if (!response.ok) {
@@ -48,7 +51,14 @@ async function apiRequest<T>(
     return undefined as T;
   }
 
-  return response.json() as Promise<T>;
+  switch (responseType) {
+    case "blob":
+      return await response.blob() as T;
+    case "text":
+      return await response.text() as T;
+    default:
+      return await response.json() as T;
+  }
 }
 
 export default apiRequest;
