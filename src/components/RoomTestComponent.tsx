@@ -31,12 +31,12 @@ export default function RoomTestComponent() {
 
   const _checkIfNumber = (value: string): number | undefined =>
     value.trim() === "" ? undefined : Number(value);
-  
+
   // Necessary to keep the values state as one single dict
   function _set(field: string, value: string) {
     setValues({
-        ...values,
-        [field]: value,
+      ...values,
+      [field]: value,
     });
   }
 
@@ -151,20 +151,38 @@ export default function RoomTestComponent() {
         <>
           <label className={labelClass}>
             Search {service === "searchRooms" && "(required)"}
-            <input className={inputClass} value={values.search} onChange={(e) => _set("search", e.target.value)} />
+            <input
+              className={inputClass}
+              value={values.search}
+              onChange={(e) => _set("search", e.target.value)}
+            />
           </label>
           <label className={labelClass}>
             Building (optional)
-            <input className={inputClass} value={values.building} onChange={(e) => _set("building", e.target.value)} />
+            <input
+              className={inputClass}
+              value={values.building}
+              onChange={(e) => _set("building", e.target.value)}
+            />
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className={labelClass}>
               Limit (default = 100)
-              <input type="number" className={inputClass} value={values.limit} onChange={(e) => _set("limit", e.target.value)} />
+              <input
+                type="number"
+                className={inputClass}
+                value={values.limit}
+                onChange={(e) => _set("limit", e.target.value)}
+              />
             </label>
             <label className={labelClass}>
               Offset (default = 0)
-              <input type="number" className={inputClass} value={values.offset} onChange={(e) => _set("offset", e.target.value)} />
+              <input
+                type="number"
+                className={inputClass}
+                value={values.offset}
+                onChange={(e) => _set("offset", e.target.value)}
+              />
             </label>
           </div>
         </>
@@ -173,14 +191,25 @@ export default function RoomTestComponent() {
       {service === "getRoom" && (
         <label className={labelClass}>
           Room token
-          <input className={inputClass} value={values.token} onChange={(e) => _set("token", e.target.value)} />
+          <input
+            className={inputClass}
+            value={values.token}
+            onChange={(e) => _set("token", e.target.value)}
+          />
         </label>
       )}
 
-      {(service === "updateRoom" || service === "deleteRoom" || service === "getRoomQr") && (
+      {(service === "updateRoom" ||
+        service === "deleteRoom" ||
+        service === "getRoomQr") && (
         <label className={labelClass}>
           Room ID
-          <input type="number" className={inputClass} value={values.id} onChange={(e) => _set("id", e.target.value)} />
+          <input
+            type="number"
+            className={inputClass}
+            value={values.id}
+            onChange={(e) => _set("id", e.target.value)}
+          />
         </label>
       )}
 
@@ -188,19 +217,36 @@ export default function RoomTestComponent() {
         <>
           <label className={labelClass}>
             Code {service === "createRoom" && "(required)"}
-            <input className={inputClass} value={values.code} onChange={(e) => _set("code", e.target.value)} />
+            <input
+              className={inputClass}
+              value={values.code}
+              onChange={(e) => _set("code", e.target.value)}
+            />
           </label>
           <label className={labelClass}>
             Name
-            <input className={inputClass} value={values.name} onChange={(e) => _set("name", e.target.value)} />
+            <input
+              className={inputClass}
+              value={values.name}
+              onChange={(e) => _set("name", e.target.value)}
+            />
           </label>
           <label className={labelClass}>
             Building {service === "createRoom" && "(required)"}
-            <input className={inputClass} value={values.building} onChange={(e) => _set("building", e.target.value)} />
+            <input
+              className={inputClass}
+              value={values.building}
+              onChange={(e) => _set("building", e.target.value)}
+            />
           </label>
           <label className={labelClass}>
             Floor {service === "createRoom" && "(required)"}
-            <input type="number" className={inputClass} value={values.floor} onChange={(e) => _set("floor", e.target.value)} />
+            <input
+              type="number"
+              className={inputClass}
+              value={values.floor}
+              onChange={(e) => _set("floor", e.target.value)}
+            />
           </label>
         </>
       )}

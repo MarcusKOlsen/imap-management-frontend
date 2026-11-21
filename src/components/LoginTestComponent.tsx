@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { authService } from "../api//services/authService";
-import type { LoginRequest, Me} from "../api//types/auth";
+import type { LoginRequest, Me } from "../api//types/auth";
 
 export default function LoginFields() {
   const [fieldData, setFieldData] = useState<LoginRequest>({
@@ -32,8 +32,8 @@ export default function LoginFields() {
       localStorage.setItem("refreshToken", tokenPair.refresh);
 
       console.log("Logged in");
-    } catch (err: any) {
-      setError(err.message || "Login failed");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setIsLoading(false);
     }
@@ -46,8 +46,8 @@ export default function LoginFields() {
     try {
       const userInfo = await authService.getMe();
       setMeData(userInfo);
-    } catch (err: any) {
-      setError(err.message || "Login failed");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setIsMeLoading(false);
     }
@@ -56,7 +56,7 @@ export default function LoginFields() {
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
       <div className="w-full max-w-xl border border-gray-200 rounded-lg bg-white p-6 shadow-sm">
-        <form  onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}>
           {error && <div style={{ color: "red" }}>{error}</div>}
 
           <div>
@@ -85,12 +85,21 @@ export default function LoginFields() {
             />
           </div>
 
-          <button className="border min-w-sm mt-2" type="submit" disabled={isLoading}>
+          <button
+            className="border min-w-sm mt-2"
+            type="submit"
+            disabled={isLoading}
+          >
             {isLoading ? "Logging in..." : "Login"}
           </button>
         </form>
 
-        <button className="border min-w-sm mt-2" type="button" onClick={handleGetMe} disabled={isMeLoading}>
+        <button
+          className="border min-w-sm mt-2"
+          type="button"
+          onClick={handleGetMe}
+          disabled={isMeLoading}
+        >
           {isMeLoading ? "Loading..." : "Me"}
         </button>
 
@@ -102,9 +111,7 @@ export default function LoginFields() {
             <p>Role: {meData.role}</p>
           </div>
         )}
-
       </div>
-      
     </div>
   );
 }

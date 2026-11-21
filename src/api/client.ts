@@ -33,7 +33,7 @@ async function apiRequest<T>(
             "Content-Type": "application/json",
             ...(token && {
               Authorization: `Bearer ${token}`,
-            })
+            }),
           }),
       ...requestParams.headers,
     },
