@@ -26,6 +26,7 @@ export default function LoginFields() {
 
     try {
       const tokenPair = await authService.login(fieldData);
+      setMeData(null);
 
       localStorage.setItem("accessToken", tokenPair.access);
       localStorage.setItem("refreshToken", tokenPair.refresh);
