@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { roomService } from "../api/services/roomService";
 
 type Service =
@@ -28,6 +28,7 @@ export default function RoomTestComponent() {
   const [result, setResult] = useState("");
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [qrImage, setQrImage] = useState<string | null>(null);
 
   const _checkIfNumber = (value: string): number | undefined =>
     value.trim() === "" ? undefined : Number(value);
@@ -96,7 +97,13 @@ export default function RoomTestComponent() {
         }
 
         case "getRoomQr": {
-          response = await roomService.getRoomQr(Number(values.id));
+          const blob = await roomService.getRoomQr(Number(values.id));
+
+          const imageUrl = URL.createObjectURL(blob);
+
+          setQrImage(imageUrl);
+
+          response = "QR code retrieved";
           break;
         }
 
@@ -134,6 +141,7 @@ export default function RoomTestComponent() {
           onChange={(e) => {
             setService(e.target.value as Service);
             setResult("");
+            setQrImage(null);
           }}
         >
           <option value="searchRooms">Search rooms (public)</option>
@@ -268,6 +276,26 @@ export default function RoomTestComponent() {
         >
           {result}
         </pre>
+      )}
+
+      {service === "getRoomQr" && qrImage && (
+        <div className="space-y-3 rounded-lg border p-4">
+          <h3 className="font-semibold">Room QR Code</h3>
+
+          <img
+            src={qrImage}
+            alt="Room QR Code"
+            className="mx-auto h-64 w-64 object-contain"
+          />
+
+          <a
+            href={qrImage}
+            download={`room-${values.id}-qr.png`}
+            className={inputClass}
+          >
+            Download QR Code
+          </a>
+        </div>
       )}
     </div>
   );
