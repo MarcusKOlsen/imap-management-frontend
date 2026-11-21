@@ -11,8 +11,8 @@ export interface ReportIssueRequest {
   category: IssueCategory;
   subject: string;
   description: string;
-  reporterType?: IssueReporterType;
-  reporterEmail?: string | null;
+  reporter_type?: IssueReporterType;
+  reporter_email?: string | null;
 }
 
 export interface ListIssuesParams {
