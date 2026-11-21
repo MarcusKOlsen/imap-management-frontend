@@ -60,9 +60,10 @@ export const roomService = {
     });
   },
 
-  getRoomQr: async (id: number): Promise<void> => {
-    return apiRequest<void>(ENDPOINTS.rooms.staff.getQr(id), {
+  getRoomQr: async (id: number): Promise<Blob> => {
+    return apiRequest<Blob>(ENDPOINTS.rooms.staff.getQr(id), {
       method: "GET",
+      responseType: "blob",
     });
   },
 
