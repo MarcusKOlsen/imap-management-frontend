@@ -1,13 +1,15 @@
 import MapComponent from "./components/MapComponent";
-import LoginTestComponent from "./components/LoginTestComponent";
+import TestPageComponent from "./components/TestPageComponent";
 import "./App.css";
+import { BrowserRouter, Routes, Route} from "react-router-dom";
 
-function App() {
+export default function App() {
   return (
-    <div className="w-screen h-screen overflow-hidden">
-      <LoginTestComponent />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/test/*" element={<TestPageComponent />} />
+        <Route path="*" element={<MapComponent />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;
