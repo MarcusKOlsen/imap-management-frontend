@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 
-function MapComponent() {
+export default function MapComponent() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mapRef = useRef<MapView | null>(null);
 
@@ -119,5 +119,3 @@ function MapComponent() {
     </main>
   );
 }
-
-export default MapComponent;
