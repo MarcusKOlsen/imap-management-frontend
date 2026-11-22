@@ -37,8 +37,6 @@ export const ENDPOINTS = {
       report: (token: string) => `/rooms/${token}/issues`,
       track: (token: string) => `/reports/${token}`,
       uploadPhoto: (token: string) => `/reports/${token}/photos`,
-      getPhoto: (issueId: number, photoId: number) =>
-        `/issues/${issueId}/photos/${photoId}`,
     },
 
     staff: {
@@ -47,6 +45,8 @@ export const ENDPOINTS = {
       update: (id: number) => `/issues/${id}`,
       addNote: (id: number) => `/issues/${id}/notes`,
       claim: (id: number) => `/issues/${id}/claim`,
+      getPhoto: (issueId: number, photoId: number) =>
+        `/issues/${issueId}/photos/${photoId}`,
     },
   },
 } as const;
