@@ -75,12 +75,12 @@ export const issueService = {
     });
   },
 
-  // TODO: look into this
-  getPhoto: async (issueId: number, photoId: number): Promise<void> => {
-    return apiRequest<void>(
-      ENDPOINTS.issues.public.getPhoto(issueId, photoId),
+  getPhoto: async (issueId: number, photoId: number): Promise<Blob> => {
+    return apiRequest<Blob>(
+      ENDPOINTS.issues.staff.getPhoto(issueId, photoId),
       {
         method: "GET",
+        responseType: "blob",
       },
     );
   },
