@@ -3,7 +3,21 @@ import LoginTestComponent from "./LoginTestComponent";
 import RoomTestComponent from "./RoomTestComponent";
 import IssueTestComponent from "./IssueTestComponent";
 
-export default function TestPage() {
+// Helper functions used in IssueTestComponent and RoomTestComponent
+  export const _checkIfNumber = (value: string): number | undefined =>
+    value.trim() === "" ? undefined : Number(value);
+
+  // "" -> null, otherwise the value
+  export const _nullableString = (value: string): string | null =>
+    value.trim() === "" ? null : value;
+  
+
+  export const _nullableNumber = (value: string): number | null =>
+    value.trim() === "" ? null : Number(value);
+  
+  
+  export default function TestPage() {
+
   return (
     <div className="w-screen min-h-screen overflow-auto p-6">
       <nav className="mb-6 flex gap-4">

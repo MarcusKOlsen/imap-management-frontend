@@ -14,7 +14,10 @@ async function apiRequest<T>(
   const url = new URL(`${BASE_URL}${endpoint}`);
 
   const token = localStorage.getItem("accessToken");
-
+  
+  
+  
+  
   // Append query to endpoint
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
@@ -28,7 +31,7 @@ async function apiRequest<T>(
 
   // For photos
   const isFormData = requestParams.body instanceof FormData;
-
+  console.log("FETCH:", url.toString());
   const response = await fetch(url.toString(), {
     ...requestParams,
     headers: {
