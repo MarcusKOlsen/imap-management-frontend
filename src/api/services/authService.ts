@@ -1,0 +1,34 @@
+import apiRequest from "../client";
+import { ENDPOINTS } from "../endpoints";
+import type {
+  LoginRequest,
+  RefreshRequest,
+  TokenPair,
+  AccessToken,
+  Me,
+} from "../types/auth";
+
+export const authService = {
+  // Login service
+  login: async (creds: LoginRequest): Promise<TokenPair> => {
+    return apiRequest<TokenPair>(ENDPOINTS.auth.login, {
+      method: "POST",
+      body: JSON.stringify(creds),
+    });
+  },
+
+  // Refresh service
+  refresh: async (refreshToken: RefreshRequest): Promise<AccessToken> => {
+    return apiRequest<AccessToken>(ENDPOINTS.auth.refresh, {
+      method: "POST",
+      body: JSON.stringify(refreshToken),
+    });
+  },
+
+  // User info
+  getMe: async (): Promise<Me> => {
+    return apiRequest<Me>(ENDPOINTS.auth.me, {
+      method: "GET",
+    });
+  },
+};
