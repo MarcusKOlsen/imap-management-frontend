@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { authService } from "../api//services/authService";
-import type { LoginRequest, Me } from "../api//types/auth";
+import { authService } from "../../api/services/authService";
+import type { LoginRequest, Me } from "../../api/types/auth";
 
 export default function LoginFields() {
   const [fieldData, setFieldData] = useState<LoginRequest>({

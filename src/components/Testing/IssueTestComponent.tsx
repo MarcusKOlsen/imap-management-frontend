@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { issueService } from "../api/services/issueService";
+import { issueService } from "../../api/services/issueService";
 import type {
   IssueCategory,
   IssueReporterType,
   IssueStatus,
-} from "../api/types/issue";
+} from "../../api/types/issue";
 
-import { _checkIfNumber, _nullableString, _nullableNumber} from "./TestPageComponent";
+import { _checkIfNumber, _nullableString, _nullableNumber} from "./HelperFunctions";
 
 type Service =
   | "reportIssue"

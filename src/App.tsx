@@ -1,5 +1,5 @@
 import MapComponent from "./components/MapComponent";
-import TestPageComponent from "./components/TestPageComponent";
+import TestPageComponent from "./components/Testing/TestPageComponent";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 

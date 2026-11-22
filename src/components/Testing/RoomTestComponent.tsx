@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { roomService } from "../api/services/roomService";
-import { _checkIfNumber, _nullableString, _nullableNumber} from "./TestPageComponent";
+import { useState } from "react";
+import { roomService } from "../../api/services/roomService";
+import { _checkIfNumber, _nullableString, _nullableNumber} from "./HelperFunctions";
 
 type Service =
   | "searchRooms"
