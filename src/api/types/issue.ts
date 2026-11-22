@@ -29,15 +29,17 @@ export interface ListIssuesParams {
   offset?: number;
 }
 
+// PATCH: only the fields you send are changed. The backend rejects null
+// for every field except assignee_id, where null means "unassign".
 export interface UpdateIssueRequest {
-  category?: IssueCategory | null;
-  subject?: string | null;
-  description?: string | null;
-  status?: IssueStatus | null;
-  assignee_id?: number | null;
-  reporter_type?: IssueReporterType | null;
-  reporter_email?: string | null;
-  note?: string | null;
+  category?: IssueCategory;
+  subject?: string;
+  description?: string;
+  status?: IssueStatus;
+  assignee_id?: number | null; // can be nullable meaning removing assignee
+  reporter_type?: IssueReporterType;
+  reporter_email?: string;
+  note?: string;
 }
 
 export interface AddNoteRequest {

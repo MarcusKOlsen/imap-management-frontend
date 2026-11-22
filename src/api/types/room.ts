@@ -22,11 +22,12 @@ export interface CreateRoomRequest {
   floor: number;
 }
 
+// PATCH: only the fields you send are changed. The backend rejects null.
 export interface UpdateRoomRequest {
-  code?: string | null;
-  name?: string | null;
-  building?: string | null;
-  floor?: number | null;
+  code?: string;
+  name?: string;
+  building?: string;
+  floor?: number;
 }
 
 // --------------
