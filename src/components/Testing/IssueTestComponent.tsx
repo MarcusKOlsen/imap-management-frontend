@@ -6,7 +6,11 @@ import type {
   IssueStatus,
 } from "../../api/types/issue";
 
-import { _checkIfNumber, _nullableString, _nullableNumber} from "./HelperFunctions";
+import {
+  _checkIfNumber,
+  _nullableString,
+  _nullableNumber,
+} from "./HelperFunctions";
 
 type Service =
   | "reportIssue"
@@ -49,9 +53,6 @@ export default function IssueTestComponent() {
   const [loading, setLoading] = useState(false);
 
   const [photo, setPhoto] = useState<string | null>(null);
-
-  
-  
 
   // Necessary to keep the values state as one single dict
   function _set(field: string, value: string | boolean | File | null) {
@@ -104,14 +105,16 @@ export default function IssueTestComponent() {
 
         case "updateIssue":
           response = await issueService.updateIssue(Number(values.id), {
-          category: _nullableString(values.category) as IssueCategory | null,
-          subject: _nullableString(values.subject),
-          description: _nullableString(values.description),
-          status: _nullableString(values.status) as IssueStatus | null,
-          assignee_id: _nullableNumber(values.assigneeId),
-          reporter_type: _nullableString(values.reporterType) as IssueReporterType | null,
-          reporter_email: _nullableString(values.reporterEmail),
-          note: _nullableString(values.note),
+            category: _nullableString(values.category) as IssueCategory | null,
+            subject: _nullableString(values.subject),
+            description: _nullableString(values.description),
+            status: _nullableString(values.status) as IssueStatus | null,
+            assignee_id: _nullableNumber(values.assigneeId),
+            reporter_type: _nullableString(
+              values.reporterType,
+            ) as IssueReporterType | null,
+            reporter_email: _nullableString(values.reporterEmail),
+            note: _nullableString(values.note),
           });
           break;
 
@@ -135,12 +138,15 @@ export default function IssueTestComponent() {
           break;
 
         case "getPhoto":
-          const blob = await issueService.getPhoto(Number(values.id), Number(values.photoId));
-          
+          const blob = await issueService.getPhoto(
+            Number(values.id),
+            Number(values.photoId),
+          );
+
           const imageUrl = URL.createObjectURL(blob);
-          
+
           setPhoto(imageUrl);
-          
+
           response = "Photo retrieved";
           break;
 

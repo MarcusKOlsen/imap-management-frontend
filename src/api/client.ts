@@ -9,15 +9,12 @@ async function apiRequest<T>(
   endpoint: string,
   params: ApiRequestParams = {},
 ): Promise<T> {
-  const { query, responseType= "json", ...requestParams } = params;
+  const { query, responseType = "json", ...requestParams } = params;
 
   const url = new URL(`${BASE_URL}${endpoint}`);
 
   const token = localStorage.getItem("accessToken");
-  
-  
-  
-  
+
   // Append query to endpoint
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
@@ -35,14 +32,14 @@ async function apiRequest<T>(
   const response = await fetch(url.toString(), {
     ...requestParams,
     headers: {
-    ...(token && {
-      Authorization: `Bearer ${token}`,
-    }),
-    ...(!isFormData && {
-      "Content-Type": "application/json",
-    }),
-    ...requestParams.headers,
-},
+      ...(token && {
+        Authorization: `Bearer ${token}`,
+      }),
+      ...(!isFormData && {
+        "Content-Type": "application/json",
+      }),
+      ...requestParams.headers,
+    },
   });
 
   if (!response.ok) {
@@ -56,11 +53,11 @@ async function apiRequest<T>(
 
   switch (responseType) {
     case "blob":
-      return await response.blob() as T;
+      return (await response.blob()) as T;
     case "text":
-      return await response.text() as T;
+      return (await response.text()) as T;
     default:
-      return await response.json() as T;
+      return (await response.json()) as T;
   }
 }
 

@@ -76,13 +76,10 @@ export const issueService = {
   },
 
   getPhoto: async (issueId: number, photoId: number): Promise<Blob> => {
-    return apiRequest<Blob>(
-      ENDPOINTS.issues.staff.getPhoto(issueId, photoId),
-      {
-        method: "GET",
-        responseType: "blob",
-      },
-    );
+    return apiRequest<Blob>(ENDPOINTS.issues.staff.getPhoto(issueId, photoId), {
+      method: "GET",
+      responseType: "blob",
+    });
   },
 
   claimIssue: async (id: number): Promise<IssueOut> => {
