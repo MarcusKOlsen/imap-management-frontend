@@ -8,7 +8,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/report/:token" element = {<ReportPage />} />
+        <Route path="/report/:token" element={<ReportPage />} />
         <Route path="/test/*" element={<TestPageComponent />} />
         <Route path="*" element={<MapComponent />} />
       </Routes>
