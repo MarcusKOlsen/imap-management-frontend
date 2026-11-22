@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { roomService } from "../api/services/roomService";
+import { _checkIfNumber, _nullableString, _nullableNumber} from "./TestPageComponent";
 
 type Service =
   | "searchRooms"
@@ -29,9 +30,6 @@ export default function RoomTestComponent() {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [qrImage, setQrImage] = useState<string | null>(null);
-
-  const _checkIfNumber = (value: string): number | undefined =>
-    value.trim() === "" ? undefined : Number(value);
 
   // Necessary to keep the values state as one single dict
   function _set(field: string, value: string) {
@@ -83,10 +81,10 @@ export default function RoomTestComponent() {
 
         case "updateRoom": {
           response = await roomService.updateRoom(Number(values.id), {
-            code: values.code || undefined,
-            name: values.name || undefined,
-            building: values.building || undefined,
-            floor: _checkIfNumber(values.floor),
+            code: _nullableString(values.code),
+            name: _nullableString(values.name),
+            building: _nullableString(values.building),
+            floor: _nullableNumber(values.floor),
           });
           break;
         }
