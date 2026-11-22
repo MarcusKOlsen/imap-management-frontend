@@ -67,8 +67,8 @@ export const roomService = {
     });
   },
 
-  listBuildings: async (): Promise<BuildingOut> => {
-    return apiRequest<BuildingOut>(ENDPOINTS.staff.listBuildings, {
+  listBuildings: async (): Promise<BuildingOut[]> => {
+    return apiRequest<BuildingOut[]>(ENDPOINTS.staff.listBuildings, {
       method: "GET",
     });
   },
