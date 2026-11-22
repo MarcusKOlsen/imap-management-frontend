@@ -8,8 +8,8 @@ import type {
 
 import {
   _checkIfNumber,
-  _nullableString,
-  _nullableNumber,
+  _optionalString,
+  _optionalNumber,
 } from "./HelperFunctions";
 
 type Service =
@@ -105,16 +105,16 @@ export default function IssueTestComponent() {
 
         case "updateIssue":
           response = await issueService.updateIssue(Number(values.id), {
-            category: _nullableString(values.category) as IssueCategory | null,
-            subject: _nullableString(values.subject),
-            description: _nullableString(values.description),
-            status: _nullableString(values.status) as IssueStatus | null,
-            assignee_id: _nullableNumber(values.assigneeId),
-            reporter_type: _nullableString(
-              values.reporterType,
-            ) as IssueReporterType | null,
-            reporter_email: _nullableString(values.reporterEmail),
-            note: _nullableString(values.note),
+            category: _optionalString(values.category) as
+              IssueCategory | undefined,
+            subject: _optionalString(values.subject),
+            description: _optionalString(values.description),
+            status: _optionalString(values.status) as IssueStatus | undefined,
+            assignee_id: _optionalNumber(values.assigneeId),
+            reporter_type: _optionalString(values.reporterType) as
+              IssueReporterType | undefined,
+            reporter_email: _optionalString(values.reporterEmail),
+            note: _optionalString(values.note),
           });
           break;
 

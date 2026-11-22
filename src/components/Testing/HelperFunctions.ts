@@ -2,9 +2,10 @@
 export const _checkIfNumber = (value: string): number | undefined =>
   value.trim() === "" ? undefined : Number(value);
 
-// "" -> null, otherwise the value
-export const _nullableString = (value: string): string | null =>
-  value.trim() === "" ? null : value;
+// "" -> undefined (left out of the PATCH), otherwise the value.
+// The backend rejects null, so blank fields must be omitted.
+export const _optionalString = (value: string): string | undefined =>
+  value.trim() === "" ? undefined : value;
 
-export const _nullableNumber = (value: string): number | null =>
-  value.trim() === "" ? null : Number(value);
+export const _optionalNumber = (value: string): number | undefined =>
+  value.trim() === "" ? undefined : Number(value);

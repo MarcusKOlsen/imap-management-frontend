@@ -2,8 +2,8 @@ import { useState } from "react";
 import { roomService } from "../../api/services/roomService";
 import {
   _checkIfNumber,
-  _nullableString,
-  _nullableNumber,
+  _optionalString,
+  _optionalNumber,
 } from "./HelperFunctions";
 
 type Service =
@@ -85,10 +85,10 @@ export default function RoomTestComponent() {
 
         case "updateRoom": {
           response = await roomService.updateRoom(Number(values.id), {
-            code: _nullableString(values.code),
-            name: _nullableString(values.name),
-            building: _nullableString(values.building),
-            floor: _nullableNumber(values.floor),
+            code: _optionalString(values.code),
+            name: _optionalString(values.name),
+            building: _optionalString(values.building),
+            floor: _optionalNumber(values.floor),
           });
           break;
         }
