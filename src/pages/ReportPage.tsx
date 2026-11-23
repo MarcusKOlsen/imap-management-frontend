@@ -39,7 +39,7 @@ export default function ReportPage() {
 
   // url token first, then selected token, otherwise empty
   const activeToken = token ?? selectedRoom?.qr_token ?? "";
-  const roomCode = token ? fetchedRoomCode : selectedRoom?.code ?? "";
+  const roomCode = token ? fetchedRoomCode : (selectedRoom?.code ?? "");
 
   function _set(field: string, value: string | File | null) {
     setValues((v) => ({ ...v, [field]: value }));
@@ -271,10 +271,7 @@ export default function ReportPage() {
                   {roomCode || "Loading..."}
                 </div>
               ) : (
-                <RoomSelector
-                  value={selectedRoom}
-                  onChange={setSelectedRoom}
-                />
+                <RoomSelector value={selectedRoom} onChange={setSelectedRoom} />
               )}
             </div>
           </div>
@@ -334,9 +331,7 @@ export default function ReportPage() {
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) =>
-                        setFile(i, e.target.files?.[0] ?? null)
-                      }
+                      onChange={(e) => setFile(i, e.target.files?.[0] ?? null)}
                     />
                   </label>
                 ))}

@@ -25,11 +25,9 @@ export default function RoomSelector({ value, onChange }: Props) {
         });
 
         setOptions(response.items);
-
       } catch (err) {
         console.error("Room search failed:", err);
         setOptions([]);
-
       } finally {
         setLoading(false);
       }
