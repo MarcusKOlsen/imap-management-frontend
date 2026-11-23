@@ -25,6 +25,9 @@ jobs:
           registry-url: "https://npm.pkg.github.com"
           scope: "@mithe24"
 
+      - name: Debug if .npmrc exists
+        run: cat .npmrc
+        
       - name: Install dependencies
         run: npm ci
         env:
