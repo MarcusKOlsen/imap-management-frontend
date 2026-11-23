@@ -110,9 +110,7 @@ export default function TrackerPage() {
 
           <p className="text-center text-xs text-gray-500 mt-10">
             Issues? Contact{" "}
-            <a
-              className="underline hover:text-gray-700"
-            >
+            <a className="underline hover:text-gray-700">
               example@imapmaintenance.com
             </a>
           </p>
