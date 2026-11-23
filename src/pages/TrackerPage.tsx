@@ -53,8 +53,8 @@ export default function TrackerPage() {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-white p-2 sm:p-6">
-      <div className="mx-auto max-w-2xl border border-gray-500">
+    <div className="min-h-screen bg-white flex items-center justify-center p-2 sm:p-6">
+      <div className="w-full max-w-2xl border border-gray-500">
         <header className="border-b border-gray-500 py-3 text-center">
           <div className="text-2xl text-gray-600">LOGO</div>
         </header>
