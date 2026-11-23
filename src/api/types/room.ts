@@ -2,7 +2,7 @@ import type { RoomOut, StaffRoomOut } from "./issue";
 export type { RoomOut, StaffRoomOut };
 
 export interface SearchRoomsParams {
-  search: string;
+  search?: string;
   building?: string | null;
   limit?: number;
   offset?: number;
