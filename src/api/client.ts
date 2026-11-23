@@ -18,8 +18,6 @@ async function apiRequest<T>(
   // Append query to endpoint
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
-      // TODO: Check if this messes with nullable fields, or if
-      // That is kept only for request bodies
       if (value !== undefined && value !== null) {
         url.searchParams.append(key, String(value));
       }
