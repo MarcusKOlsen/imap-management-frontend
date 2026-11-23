@@ -1,8 +1,4 @@
-// TODO: Report page at /report/, with room selector (BLOCKER: UPDATE API WITH THE PUBLIC GET ROOMS)
-// TODO: UPDATE CONFIRMATION PAGE TO USE ROOM SELECTOR
-
-import { Link } from "react-router-dom";
-import { useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import type {
   IssueCategory,
@@ -10,27 +6,29 @@ import type {
   ReportIssueRequest,
   IssueCreated,
 } from "../api/types/issue";
+
+import type { RoomSearchOut } from "../api/types/room";
 import { issueService } from "../api/services/issueService";
 import { roomService } from "../api/services/roomService";
-
+import RoomSelector from "../components/RoomSelectorComponent";
 
 export default function ReportPage() {
-  // Default value of "" needed for submit typecheck to not get mad, even though a string is guaranteed
-  const { token = "" } = useParams<{ token: string }>();
-  const [roomCode, setRoomCode] = useState<string>("");
+  const { token } = useParams<{ token?: string }>();
+  const navigate = useNavigate();
+
+  const [selectedRoom, setSelectedRoom] = useState<RoomSearchOut | null>(null);
+  const [fetchedRoomCode, setFetchedRoomCode] = useState<string>("");
   const [showRoomConfirm, setShowRoomConfirm] = useState(false);
 
   const [result, setResult] = useState<React.ReactNode>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
-  // Three preview URLs, one per slot
   const [previews, setPreviews] = useState<(string | null)[]>(
     Array(3).fill(null),
   );
 
   const [values, setValues] = useState({
-    token: token ?? "",
     category: "" as IssueCategory | "",
     subject: "",
     description: "",
@@ -39,14 +37,14 @@ export default function ReportPage() {
     files: Array(3).fill(null) as (File | null)[],
   });
 
+  // url token first, then selected token, otherwise empty
+  const activeToken = token ?? selectedRoom?.qr_token ?? "";
+  const roomCode = token ? fetchedRoomCode : selectedRoom?.code ?? "";
+
   function _set(field: string, value: string | File | null) {
-    setValues({
-      ...values,
-      [field]: value,
-    });
+    setValues((v) => ({ ...v, [field]: value }));
   }
 
-  // set one photo slot without touching others
   function setFile(index: number, file: File | null) {
     setValues((v) => {
       const next = [...v.files];
@@ -55,35 +53,49 @@ export default function ReportPage() {
     });
   }
 
-  // On token change, get room code, and set bool for popup
+  // QR flow
   useEffect(() => {
     if (!token) return;
-
     const fetchRoom = async () => {
       try {
         const room = await roomService.getRoom(token);
-        setRoomCode(room.code);
+        setFetchedRoomCode(room.code);
         setShowRoomConfirm(true);
       } catch (err) {
         console.error("Failed to fetch room:", err);
+        // Fail, so selector takes precedence
+        navigate("/report", { replace: true });
       }
     };
-
     fetchRoom();
-  }, [token]);
+  }, [token, navigate]);
 
+  // Manual flow
   useEffect(() => {
-    const urls = values.files.map((f) =>
-      f ? URL.createObjectURL(f) : null,
-    );
-    setPreviews(urls);
+    if (!token && selectedRoom) setShowRoomConfirm(true);
+  }, [token, selectedRoom]);
 
+  // Previews
+  useEffect(() => {
+    const urls = values.files.map((f) => (f ? URL.createObjectURL(f) : null));
+    setPreviews(urls);
     return () => {
       urls.forEach((u) => {
         if (u) URL.revokeObjectURL(u);
       });
     };
   }, [values.files]);
+
+  function confirmNo() {
+    setShowRoomConfirm(false);
+    if (token) {
+      // QR flow: drop the token, fall back to manual selection
+      navigate("/report", { replace: true });
+    } else {
+      // Manual flow: clear selection so they can pick again
+      setSelectedRoom(null);
+    }
+  }
 
   async function submit(e: React.SubmitEvent) {
     e.preventDefault();
@@ -96,6 +108,12 @@ export default function ReportPage() {
     ) {
       setError(true);
       setResult("Fill in all required fields");
+      return;
+    }
+
+    if (!activeToken) {
+      setError(true);
+      setResult("Please select a room");
       return;
     }
 
@@ -113,7 +131,7 @@ export default function ReportPage() {
       };
 
       const response: IssueCreated = await issueService.reportIssue(
-        token,
+        activeToken,
         body,
       );
 
@@ -156,14 +174,14 @@ export default function ReportPage() {
       );
 
       setValues({
-        token: token,
         category: "",
         subject: "",
         description: "",
         reporterType: "",
         reporterEmail: "",
-        files: Array(3).fill(null), // CHANGED
+        files: Array(3).fill(null),
       });
+      setSelectedRoom(null);
     } catch (err) {
       setError(true);
       setResult(err instanceof Error ? err.message : String(err));
@@ -179,7 +197,6 @@ export default function ReportPage() {
   return (
     <div className="min-h-screen bg-white p-2 sm:p-6">
       <div className="mx-auto max-w-2xl border border-gray-500">
-        {/* POPUP */}
         {showRoomConfirm && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
@@ -209,7 +226,7 @@ export default function ReportPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowRoomConfirm(false)}
+                  onClick={confirmNo}
                   className="rounded border border-gray-500 text-gray-700 text-xs px-5 py-2 cursor-pointer"
                 >
                   No
@@ -228,11 +245,9 @@ export default function ReportPage() {
             Report an issue
           </h1>
 
-          {/* Category + room */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-4">
             <label>
               <span className={labelClass}>Category *</span>
-
               <select
                 className={inputClass}
                 value={values.category}
@@ -251,16 +266,21 @@ export default function ReportPage() {
 
             <div>
               <span className={labelClass}>Room *</span>
-              <div className={`${inputClass} bg-gray-100 text-gray-500`}>
-                {roomCode}
-              </div>
+              {token ? (
+                <div className={`${inputClass} bg-gray-100 text-gray-500`}>
+                  {roomCode || "Loading..."}
+                </div>
+              ) : (
+                <RoomSelector
+                  value={selectedRoom}
+                  onChange={setSelectedRoom}
+                />
+              )}
             </div>
           </div>
 
-          {/* Subject */}
           <label className="block mb-4">
             <span className={labelClass}>Subject *</span>
-
             <input
               className={inputClass}
               value={values.subject}
@@ -270,10 +290,8 @@ export default function ReportPage() {
             />
           </label>
 
-          {/* Description + Photos */}
           <div className="mb-4">
             <span className={labelClass}>Description *</span>
-
             <div className="flex flex-col sm:flex-row gap-3">
               <textarea
                 className={`${inputClass} min-h-28 sm:min-h-32 resize-none`}
@@ -282,19 +300,11 @@ export default function ReportPage() {
                 placeholder="Describe the issue..."
                 required
               />
-
               <div className="flex flex-wrap gap-2 justify-center sm:justify-start shrink-0">
                 {values.files.map((_, i) => (
                   <label
                     key={i}
-                    className="
-                      flex items-center justify-center
-                      w-28 h-28
-                      border border-gray-500
-                      bg-gray-200 rounded-md
-                      cursor-pointer overflow-hidden
-                      relative
-                    "
+                    className="flex items-center justify-center w-28 h-28 border border-gray-500 bg-gray-200 rounded-md cursor-pointer overflow-hidden relative"
                   >
                     {previews[i] ? (
                       <>
@@ -306,7 +316,6 @@ export default function ReportPage() {
                         <button
                           type="button"
                           onClick={(e) => {
-                            // preventDefault: label would otherwise open file picker
                             e.preventDefault();
                             setFile(i, null);
                           }}
@@ -321,7 +330,6 @@ export default function ReportPage() {
                         <p className="text-xs">Photo {i + 1}</p>
                       </div>
                     )}
-
                     <input
                       type="file"
                       accept="image/*"
@@ -336,7 +344,6 @@ export default function ReportPage() {
             </div>
           </div>
 
-          {/* Reporter type */}
           <label className="block mb-4">
             <span className={labelClass}>Reporter type</span>
             <select
@@ -353,10 +360,8 @@ export default function ReportPage() {
             </select>
           </label>
 
-          {/* Email */}
           <label className="block mb-5">
             <span className={labelClass}>Email</span>
-
             <input
               type="email"
               className={inputClass}
