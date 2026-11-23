@@ -1,4 +1,3 @@
-// TODO: Three photo functionality
 // TODO: Report page at /report/, with room selector (BLOCKER: UPDATE API WITH THE PUBLIC GET ROOMS)
 // TODO: UPDATE CONFIRMATION PAGE TO USE ROOM SELECTOR
 
@@ -14,6 +13,7 @@ import type {
 import { issueService } from "../api/services/issueService";
 import { roomService } from "../api/services/roomService";
 
+
 export default function ReportPage() {
   // Default value of "" needed for submit typecheck to not get mad, even though a string is guaranteed
   const { token = "" } = useParams<{ token: string }>();
@@ -23,7 +23,11 @@ export default function ReportPage() {
   const [result, setResult] = useState<React.ReactNode>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
+
+  // Three preview URLs, one per slot
+  const [previews, setPreviews] = useState<(string | null)[]>(
+    Array(3).fill(null),
+  );
 
   const [values, setValues] = useState({
     token: token ?? "",
@@ -32,13 +36,22 @@ export default function ReportPage() {
     description: "",
     reporterType: "" as IssueReporterType | "",
     reporterEmail: "",
-    file: null as File | null,
+    files: Array(3).fill(null) as (File | null)[],
   });
 
   function _set(field: string, value: string | File | null) {
     setValues({
       ...values,
       [field]: value,
+    });
+  }
+
+  // set one photo slot without touching others
+  function setFile(index: number, file: File | null) {
+    setValues((v) => {
+      const next = [...v.files];
+      next[index] = file;
+      return { ...v, files: next };
     });
   }
 
@@ -59,18 +72,18 @@ export default function ReportPage() {
     fetchRoom();
   }, [token]);
 
-  // Photo preview on file change, and cleanup
   useEffect(() => {
-    if (!values.file) {
-      setPreview(null);
-      return;
-    }
+    const urls = values.files.map((f) =>
+      f ? URL.createObjectURL(f) : null,
+    );
+    setPreviews(urls);
 
-    const url = URL.createObjectURL(values.file);
-    setPreview(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [values.file]);
+    return () => {
+      urls.forEach((u) => {
+        if (u) URL.revokeObjectURL(u);
+      });
+    };
+  }, [values.files]);
 
   async function submit(e: React.SubmitEvent) {
     e.preventDefault();
@@ -104,10 +117,30 @@ export default function ReportPage() {
         body,
       );
 
-      if (values.file) {
-        await issueService.uploadPhoto(response.tracking_token, {
-          file: values.file,
-        });
+      const files = values.files.filter((f): f is File => f !== null);
+
+      for (let i = 0; i < files.length; i++) {
+        try {
+          await issueService.uploadPhoto(response.tracking_token, {
+            file: files[i],
+          });
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          setError(true);
+          setResult(
+            <>
+              Report was submitted, but photo {i + 1} of {files.length} failed
+              to upload ({msg}). The remaining photos were not attempted.{" "}
+              <Link
+                to={`/track/${response.tracking_token}`}
+                className="text-blue-600 underline hover:text-blue-800"
+              >
+                Track issue
+              </Link>
+            </>,
+          );
+          return;
+        }
       }
 
       setResult(
@@ -129,7 +162,7 @@ export default function ReportPage() {
         description: "",
         reporterType: "",
         reporterEmail: "",
-        file: null,
+        files: Array(3).fill(null), // CHANGED
       });
     } catch (err) {
       setError(true);
@@ -146,7 +179,6 @@ export default function ReportPage() {
   return (
     <div className="min-h-screen bg-white p-2 sm:p-6">
       <div className="mx-auto max-w-2xl border border-gray-500">
-        
         {/* POPUP */}
         {showRoomConfirm && (
           <div
@@ -164,7 +196,8 @@ export default function ReportPage() {
               </h2>
               <p className="text-center text-sm text-gray-700 mb-5">
                 You're reporting an issue in room{" "}
-                <span className="font-semibold">{roomCode}</span>. Is this correct?
+                <span className="font-semibold">{roomCode}</span>. Is this
+                correct?
               </p>
               <div className="flex justify-center gap-3">
                 <button
@@ -237,7 +270,7 @@ export default function ReportPage() {
             />
           </label>
 
-          {/* Description + Photo */}
+          {/* Description + Photos */}
           <div className="mb-4">
             <span className={labelClass}>Description *</span>
 
@@ -250,36 +283,56 @@ export default function ReportPage() {
                 required
               />
 
-              <label
-                className="
-                                flex items-center justify-center
-                                w-36 h-36 shrink-0
-                                sm:w-28 sm:h-32
-                                mx-auto
-                                border border-gray-500
-                                bg-gray-200 rounded-md
-                                cursor-pointer overflow-hidden
-                                "
-              >
-                {preview ? (
-                  <img
-                    src={preview}
-                    alt="Selected photo"
-                    className="w-full h-full object-contain"
-                  />
-                ) : (
-                  <div className="text-center text-gray-500">
-                    <p className="text-xs">Add photo</p>
-                  </div>
-                )}
+              <div className="flex flex-wrap gap-2 justify-center sm:justify-start shrink-0">
+                {values.files.map((_, i) => (
+                  <label
+                    key={i}
+                    className="
+                      flex items-center justify-center
+                      w-28 h-28
+                      border border-gray-500
+                      bg-gray-200 rounded-md
+                      cursor-pointer overflow-hidden
+                      relative
+                    "
+                  >
+                    {previews[i] ? (
+                      <>
+                        <img
+                          src={previews[i]!}
+                          alt={`Selected photo ${i + 1}`}
+                          className="w-full h-full object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            // preventDefault: label would otherwise open file picker
+                            e.preventDefault();
+                            setFile(i, null);
+                          }}
+                          className="absolute top-1 right-1 bg-black/60 hover:bg-black/80 text-white text-xs leading-none rounded px-1.5 py-1 cursor-pointer"
+                          aria-label={`Remove photo ${i + 1}`}
+                        >
+                          ×
+                        </button>
+                      </>
+                    ) : (
+                      <div className="text-center text-gray-500">
+                        <p className="text-xs">Photo {i + 1}</p>
+                      </div>
+                    )}
 
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => _set("file", e.target.files?.[0] ?? null)}
-                />
-              </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) =>
+                        setFile(i, e.target.files?.[0] ?? null)
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
             </div>
           </div>
 
