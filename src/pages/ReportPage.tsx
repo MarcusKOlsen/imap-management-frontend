@@ -340,7 +340,7 @@ export default function ReportPage() {
           </div>
 
           <label className="block mb-4">
-            <span className={labelClass}>Reporter type</span>
+            <span className={labelClass}>Reporter type*</span>
             <select
               className={inputClass}
               value={values.reporterType}
