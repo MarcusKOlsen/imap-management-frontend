@@ -1,3 +1,7 @@
+// TODO: Three photo functionality
+// TODO: Report page at /report/, with room selector (BLOCKER: UPDATE API WITH THE PUBLIC GET ROOMS)
+// TODO: UPDATE CONFIRMATION PAGE TO USE ROOM SELECTOR
+
 import { Link } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -14,6 +18,7 @@ export default function ReportPage() {
   // Default value of "" needed for submit typecheck to not get mad, even though a string is guaranteed
   const { token = "" } = useParams<{ token: string }>();
   const [roomCode, setRoomCode] = useState<string>("");
+  const [showRoomConfirm, setShowRoomConfirm] = useState(false);
 
   const [result, setResult] = useState<React.ReactNode>(null);
   const [loading, setLoading] = useState(false);
@@ -37,7 +42,7 @@ export default function ReportPage() {
     });
   }
 
-  // On token change, get room code
+  // On token change, get room code, and set bool for popup
   useEffect(() => {
     if (!token) return;
 
@@ -45,6 +50,7 @@ export default function ReportPage() {
       try {
         const room = await roomService.getRoom(token);
         setRoomCode(room.code);
+        setShowRoomConfirm(true);
       } catch (err) {
         console.error("Failed to fetch room:", err);
       }
@@ -140,9 +146,50 @@ export default function ReportPage() {
   return (
     <div className="min-h-screen bg-white p-2 sm:p-6">
       <div className="mx-auto max-w-2xl border border-gray-500">
+        
+        {/* POPUP */}
+        {showRoomConfirm && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="room-confirm-title"
+          >
+            <div className="w-full max-w-sm rounded-md bg-white p-6 shadow-lg">
+              <h2
+                id="room-confirm-title"
+                className="text-center text-lg font-bold mb-3"
+              >
+                Confirm your room
+              </h2>
+              <p className="text-center text-sm text-gray-700 mb-5">
+                You're reporting an issue in room{" "}
+                <span className="font-semibold">{roomCode}</span>. Is this correct?
+              </p>
+              <div className="flex justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowRoomConfirm(false)}
+                  className="rounded bg-gray-700 hover:bg-gray-800 text-white text-xs px-5 py-2 cursor-pointer"
+                >
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowRoomConfirm(false)}
+                  className="rounded border border-gray-500 text-gray-700 text-xs px-5 py-2 cursor-pointer"
+                >
+                  No
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <header className="border-b border-gray-500 py-3 text-center">
           <div className="text-2xl text-gray-600">LOGO</div>
         </header>
+
         <form onSubmit={submit} className="px-5 py-4 sm:px-10 sm:py-6">
           <h1 className="text-center text-lg font-bold mb-5">
             Report an issue
@@ -191,7 +238,6 @@ export default function ReportPage() {
           </label>
 
           {/* Description + Photo */}
-          {/* TODO: Fix photo preview looking terrible on mobile*/}
           <div className="mb-4">
             <span className={labelClass}>Description *</span>
 
