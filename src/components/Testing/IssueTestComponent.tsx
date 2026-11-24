@@ -137,7 +137,7 @@ export default function IssueTestComponent() {
           });
           break;
 
-        case "getPhoto":
+        case "getPhoto": {
           const blob = await issueService.getPhoto(
             Number(values.id),
             Number(values.photoId),
@@ -149,6 +149,7 @@ export default function IssueTestComponent() {
 
           response = "Photo retrieved";
           break;
+        }
 
         case "claimIssue":
           response = await issueService.claimIssue(Number(values.id));
