@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type {
   IssueCategory,
   IssueReporterType,
@@ -24,10 +24,6 @@ export default function ReportPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
-  const [previews, setPreviews] = useState<(string | null)[]>(
-    Array(3).fill(null),
-  );
-
   const [values, setValues] = useState({
     category: "" as IssueCategory | "",
     subject: "",
@@ -36,6 +32,11 @@ export default function ReportPage() {
     reporterEmail: "",
     files: Array(3).fill(null) as (File | null)[],
   });
+
+  const previews = useMemo<(string | null)[]>(
+    () => values.files.map((f) => (f ? URL.createObjectURL(f) : null)),
+    [values.files],
+  );
 
   // url token first, then selected token, otherwise empty
   const activeToken = token ?? selectedRoom?.qr_token ?? "";
@@ -70,21 +71,14 @@ export default function ReportPage() {
     fetchRoom();
   }, [token, navigate]);
 
-  // Manual flow
+  // Previews cleanup
   useEffect(() => {
-    if (!token && selectedRoom) setShowRoomConfirm(true);
-  }, [token, selectedRoom]);
-
-  // Previews
-  useEffect(() => {
-    const urls = values.files.map((f) => (f ? URL.createObjectURL(f) : null));
-    setPreviews(urls);
     return () => {
-      urls.forEach((u) => {
+      previews.forEach((u) => {
         if (u) URL.revokeObjectURL(u);
       });
     };
-  }, [values.files]);
+  }, [previews]);
 
   function confirmNo() {
     setShowRoomConfirm(false);
@@ -271,7 +265,13 @@ export default function ReportPage() {
                   {roomCode || "Loading..."}
                 </div>
               ) : (
-                <RoomSelector value={selectedRoom} onChange={setSelectedRoom} />
+                <RoomSelector
+                  value={selectedRoom}
+                  onChange={(room) => {
+                    setSelectedRoom(room);
+                    if (!token && room) setShowRoomConfirm(true);
+                  }}
+                />
               )}
             </div>
           </div>
