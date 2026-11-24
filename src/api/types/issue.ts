@@ -29,6 +29,11 @@ export interface ListIssuesParams {
   offset?: number;
 }
 
+export interface MapIssueParams {
+  building?: string;
+  floor?: number;
+}
+
 // PATCH: only the fields you send are changed. The backend rejects null
 // for every field except assignee_id, where null means "unassign".
 export interface UpdateIssueRequest {
@@ -132,4 +137,13 @@ export interface MapIssueOut {
   category: IssueCategory;
   status: IssueStatus;
   room: RoomOut;
+}
+
+export interface LogEventOut extends EventOut {
+  issue_id: number;
+  room: string;
+}
+export interface PagedLogEventOut {
+  items: LogEventOut[];
+  count: number;
 }

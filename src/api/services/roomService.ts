@@ -9,7 +9,6 @@ import type {
   ListRoomsParams,
   PagedRoomSearchOut,
   PagedStaffRoomOut,
-  RoomSearchOut,
   SearchRoomsParams,
   StaffRoomOut,
   UpdateRoomRequest,
@@ -26,7 +25,7 @@ export const roomService = {
   },
 
   getRoom: async (token: string): Promise<RoomOut> => {
-    return apiRequest<RoomSearchOut>(ENDPOINTS.rooms.public.get(token), {
+    return apiRequest<RoomOut>(ENDPOINTS.rooms.public.get(token), {
       method: "GET",
     });
   },
