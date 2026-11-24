@@ -6,13 +6,6 @@ export const ENDPOINTS = {
   },
 
   staff: {
-    /* 
-      Not sure where to place this one, curious if it's even necessary, since the geojson already has buildings defined.
-      Is there ever a reason to get a list of buildings when all tickets will have a building number set, and therefore
-      finding it on the map is guaranteed?
-    */
-    listBuildings: "/staff/buildings",
-
     listUsers: "/staff/users",
   },
 
@@ -21,6 +14,7 @@ export const ENDPOINTS = {
       search: "/rooms",
       get: (token: string) => `/rooms/${token}`,
       reportIssue: (token: string) => `/rooms/${token}/issues`,
+      listBuildings: "/buildings",
     },
 
     staff: {
@@ -37,6 +31,7 @@ export const ENDPOINTS = {
       report: (token: string) => `/rooms/${token}/issues`,
       track: (token: string) => `/reports/${token}`,
       uploadPhoto: (token: string) => `/reports/${token}/photos`,
+      getMapIssues: "/map/issues",
     },
 
     staff: {

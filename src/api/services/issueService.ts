@@ -13,6 +13,8 @@ import type {
   IssueStatusOut,
   PhotoOut,
   UploadPhotoRequest,
+  MapIssueOut,
+  MapIssueParams,
 } from "../types/issue";
 
 export const issueService = {
@@ -85,6 +87,13 @@ export const issueService = {
   claimIssue: async (id: number): Promise<IssueOut> => {
     return apiRequest<IssueOut>(ENDPOINTS.issues.staff.claim(id), {
       method: "POST",
+    });
+  },
+
+  mapIssues: async (params: MapIssueParams): Promise<MapIssueOut[]> => {
+    return apiRequest<MapIssueOut[]>(ENDPOINTS.issues.public.getMapIssues, {
+      method: "GET",
+      query: params,
     });
   },
 };
