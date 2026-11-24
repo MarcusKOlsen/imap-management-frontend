@@ -1,7 +1,7 @@
 const BASE_URL = import.meta.env.VITE_API_URL;
 
 type ApiRequestParams = RequestInit & {
-  query?: Record<string, string | number | boolean | null | undefined>;
+  query?: object;
   responseType?: "json" | "blob" | "text";
 };
 
