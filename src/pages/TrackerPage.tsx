@@ -23,17 +23,16 @@ export default function TrackerPage() {
   const { token } = useParams<{ token?: string }>();
 
   const [issue, setIssue] = useState<IssueStatusOut | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(!!token);
+  const [error, setError] = useState<string | null>(
+    token ? null : "No tracking token. The link may be invalid.",
+  );
 
   useEffect(() => {
-    if (!token) {
-      setError("No tracking token. The link may be invalid.");
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
 
     const fetchIssue = async () => {
+      await Promise.resolve();
       try {
         setLoading(true);
         const data = await issueService.trackIssue(token);
