@@ -4,6 +4,7 @@ import { ENDPOINTS } from "../endpoints";
 
 import type {
   BuildingOut,
+  RoomOut,
   CreateRoomRequest,
   ListRoomsParams,
   PagedRoomSearchOut,
@@ -24,7 +25,7 @@ export const roomService = {
     });
   },
 
-  getRoom: async (token: string): Promise<RoomSearchOut> => {
+  getRoom: async (token: string): Promise<RoomOut> => {
     return apiRequest<RoomSearchOut>(ENDPOINTS.rooms.public.get(token), {
       method: "GET",
     });
@@ -68,7 +69,7 @@ export const roomService = {
   },
 
   listBuildings: async (): Promise<BuildingOut[]> => {
-    return apiRequest<BuildingOut[]>(ENDPOINTS.staff.listBuildings, {
+    return apiRequest<BuildingOut[]>(ENDPOINTS.rooms.public.listBuildings, {
       method: "GET",
     });
   },
