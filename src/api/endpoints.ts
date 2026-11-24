@@ -31,7 +31,7 @@ export const ENDPOINTS = {
       report: (token: string) => `/rooms/${token}/issues`,
       track: (token: string) => `/reports/${token}`,
       uploadPhoto: (token: string) => `/reports/${token}/photos`,
-      mapIssues: "/map/issues",
+      getMapIssues: "/map/issues",
     },
 
     staff: {

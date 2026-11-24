@@ -127,3 +127,9 @@ export interface PagedIssueOut {
   items: IssueOut[];
   count: number;
 }
+
+export interface MapIssueOut {
+  category: IssueCategory;
+  status: IssueStatus;
+  room: RoomOut;
+}
