@@ -21,6 +21,11 @@ export default function AdminPage() {
   const [logRefreshing, setLogRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("log");
 
+  // List searches
+  const [logSearch, setLogSearch] = useState("");
+  const [workerSearch, setWorkerSearch] = useState("");
+  const [roomSearch, setRoomSearch] = useState("");
+
   // Room creation
   const [newRoom, setNewRoom] = useState({
     code: "",
@@ -235,137 +240,206 @@ export default function AdminPage() {
   const inputClass =
     "mt-1 w-full rounded border border-white/40 bg-white/10 px-2 py-1 text-xs text-white placeholder-white/60 focus:outline-none focus:ring-1 focus:ring-white";
 
+  const searchClass =
+    "mb-2 w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-400";
+
   const tabLabel = (t: Tab) => t.toUpperCase();
 
-  const renderLog = () => (
-    <section className="rounded border border-gray-400 bg-gray-50 p-3">
-      <h2 className="mb-2 text-center text-lg font-medium">LOG</h2>
-      {loading && <p className="text-xs text-gray-500">Loading…</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!loading && !error && logList && (
-        <ul className="space-y-1 text-xs text-gray-700">
-          {logList.items.map((e) => (
-            <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white">
-              <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
-              <span className="ml-1">
-                {e.actor?.username && (
-                  <>
-                    <span className="font-semibold">Worker:</span>{" "}
-                    {e.actor.username},{" "}
-                  </>
-                )}
-                <span className="font-semibold">{e.kind}</span>
-                {e.old_value && e.new_value
-                  ? `: ${e.old_value} -> ${e.new_value}`
-                  : e.new_value
-                    ? `: ${e.new_value}`
-                    : e.old_value
-                      ? `: ${e.old_value}`
-                      : ""}
-              </span>
-            </li>
-          ))}
-          {logList.items.length === 0 && (
-            <li className="text-gray-500">No events.</li>
-          )}
-        </ul>
-      )}
-      <div className="mt-2 flex justify-center">
-        <button
-          onClick={refreshLog}
-          disabled={logRefreshing}
-          className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-50"
-        >
-          {logRefreshing ? "Refreshing…" : "Refresh"}
-        </button>
-      </div>
-    </section>
-  );
+  const matchesSearch = (query: string, text: string) =>
+    text.toLowerCase().includes(query.trim().toLowerCase());
 
-  const renderWorkers = () => (
-    <section className="rounded border border-gray-400 bg-gray-50 p-3">
-      <h2 className="mb-2 text-center text-lg font-medium">WORKERS</h2>
-      {loading && <p className="text-xs text-gray-500">Loading…</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!loading && !error && workerList && (
-        <ul className="space-y-1 text-xs text-gray-700">
-          {workerList.map((w) => (
-            <li key={w.id} className="rounded bg-gray-600 px-2 py-1 text-white">
-              {w.username} - {w.role}
-            </li>
-          ))}
-          {workerList.length === 0 && (
-            <li className="text-gray-500">No workers.</li>
-          )}
-        </ul>
-      )}
-    </section>
-  );
+  const renderLog = () => {
+    const filteredLog = logList?.items.filter(
+      (e) =>
+        matchesSearch(logSearch, String(e.issue_id)) ||
+        matchesSearch(logSearch, e.kind) ||
+        matchesSearch(logSearch, e.actor?.username ?? "") ||
+        matchesSearch(logSearch, e.old_value ?? "") ||
+        matchesSearch(logSearch, e.new_value ?? ""),
+    );
 
-  const renderRooms = () => (
-    <section className="rounded border border-gray-400 bg-gray-50 p-3">
-      <h2 className="mb-2 text-center text-lg font-medium">ROOMS</h2>
-      {loading && <p className="text-xs text-gray-500">Loading…</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!loading && !error && roomList && (
-        <ul className="space-y-1 text-xs text-gray-700">
-          {roomList.items.map((r) => (
-            <li key={r.id} className="rounded bg-gray-600 px-2 py-1 text-white">
-              <span className="font-semibold">{r.code}</span>
-              {r.name ? <span className="ml-1">- {r.name}</span> : null}
-            </li>
-          ))}
-          {roomList.items.length === 0 && (
-            <li className="text-gray-500">No rooms.</li>
-          )}
-        </ul>
-      )}
-      <div className="mt-2 flex flex-col items-center gap-2">
-        <select
-          value={qrRoomId}
-          onChange={(e) => {
-            setQrRoomId(e.target.value);
-            setQrError(null);
-            setQrImage(null);
-          }}
-          disabled={!roomList || roomList.items.length === 0}
-          className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
-        >
-          <option value="">Select a room</option>
-          {roomList?.items.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.code}
-              {r.name ? ` - ${r.name}` : ""}
-            </option>
-          ))}
-        </select>
-        <button
-          onClick={generateQr}
-          disabled={qrLoading || !qrRoomId}
-          className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-50"
-        >
-          {qrLoading ? "Generating..." : "Generate QR code"}
-        </button>
-        {qrError && <p className="text-xs text-red-600">{qrError}</p>}
-        {qrImage && (
-          <div className="flex flex-col items-center gap-1">
-            <img
-              src={qrImage}
-              alt="Room QR code"
-              className="h-40 w-40 object-contain"
-            />
-            <a
-              href={qrImage}
-              download={`room-${qrRoomId}-qr.png`}
-              className="text-xs text-gray-700 underline"
-            >
-              Download
-            </a>
-          </div>
+    return (
+      <section className="rounded border border-gray-400 bg-gray-50 p-3">
+        <h2 className="mb-2 text-center text-lg font-medium">LOG</h2>
+        <input
+          type="text"
+          value={logSearch}
+          onChange={(e) => setLogSearch(e.target.value)}
+          placeholder="Search logs…"
+          className={searchClass}
+        />
+        {loading && <p className="text-xs text-gray-500">Loading…</p>}
+        {error && <p className="text-xs text-red-600">{error}</p>}
+        {!loading && !error && logList && (
+          <ul className="space-y-1 text-xs text-gray-700">
+            {filteredLog!.map((e) => (
+              <li
+                key={e.id}
+                className="rounded bg-gray-600 px-2 py-1 text-white"
+              >
+                <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
+                <span className="ml-1">
+                  {e.actor?.username && (
+                    <>
+                      <span className="font-semibold">Worker:</span>{" "}
+                      {e.actor.username},{" "}
+                    </>
+                  )}
+                  <span className="font-semibold">{e.kind}</span>
+                  {e.old_value && e.new_value
+                    ? `: ${e.old_value} -> ${e.new_value}`
+                    : e.new_value
+                      ? `: ${e.new_value}`
+                      : e.old_value
+                        ? `: ${e.old_value}`
+                        : ""}
+                </span>
+              </li>
+            ))}
+            {filteredLog!.length === 0 && (
+              <li className="text-gray-500">
+                {logSearch ? "No events matched." : "No events."}
+              </li>
+            )}
+          </ul>
         )}
-      </div>
-    </section>
-  );
+        <div className="mt-2 flex justify-center">
+          <button
+            onClick={refreshLog}
+            disabled={logRefreshing}
+            className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+          >
+            {logRefreshing ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
+      </section>
+    );
+  };
+
+  const renderWorkers = () => {
+    const filteredWorkers = workerList?.filter(
+      (w) =>
+        matchesSearch(workerSearch, w.username) ||
+        matchesSearch(workerSearch, w.role),
+    );
+
+    return (
+      <section className="rounded border border-gray-400 bg-gray-50 p-3">
+        <h2 className="mb-2 text-center text-lg font-medium">WORKERS</h2>
+        <input
+          type="text"
+          value={workerSearch}
+          onChange={(e) => setWorkerSearch(e.target.value)}
+          placeholder="Search workers…"
+          className={searchClass}
+        />
+        {loading && <p className="text-xs text-gray-500">Loading…</p>}
+        {error && <p className="text-xs text-red-600">{error}</p>}
+        {!loading && !error && workerList && (
+          <ul className="space-y-1 text-xs text-gray-700">
+            {filteredWorkers!.map((w) => (
+              <li
+                key={w.id}
+                className="rounded bg-gray-600 px-2 py-1 text-white"
+              >
+                {w.username} - {w.role}
+              </li>
+            ))}
+            {filteredWorkers!.length === 0 && (
+              <li className="text-gray-500">
+                {workerSearch ? "No workers match." : "No workers."}
+              </li>
+            )}
+          </ul>
+        )}
+      </section>
+    );
+  };
+
+  const renderRooms = () => {
+    const filteredRooms = roomList?.items.filter(
+      (r) =>
+        matchesSearch(roomSearch, r.code) ||
+        matchesSearch(roomSearch, r.name ?? ""),
+    );
+
+    return (
+      <section className="rounded border border-gray-400 bg-gray-50 p-3">
+        <h2 className="mb-2 text-center text-lg font-medium">ROOMS</h2>
+        <input
+          type="text"
+          value={roomSearch}
+          onChange={(e) => setRoomSearch(e.target.value)}
+          placeholder="Search rooms…"
+          className={searchClass}
+        />
+        {loading && <p className="text-xs text-gray-500">Loading…</p>}
+        {error && <p className="text-xs text-red-600">{error}</p>}
+        {!loading && !error && roomList && (
+          <ul className="space-y-1 text-xs text-gray-700">
+            {filteredRooms!.map((r) => (
+              <li
+                key={r.id}
+                className="rounded bg-gray-600 px-2 py-1 text-white"
+              >
+                <span className="font-semibold">{r.code}</span>
+                {r.name ? <span className="ml-1">- {r.name}</span> : null}
+              </li>
+            ))}
+            {filteredRooms!.length === 0 && (
+              <li className="text-gray-500">
+                {roomSearch ? "No rooms matched." : "No rooms."}
+              </li>
+            )}
+          </ul>
+        )}
+        <div className="mt-2 flex flex-col items-center gap-2">
+          <select
+            value={qrRoomId}
+            onChange={(e) => {
+              setQrRoomId(e.target.value);
+              setQrError(null);
+              setQrImage(null);
+            }}
+            disabled={!roomList || roomList.items.length === 0}
+            className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+          >
+            <option value="">Select a room</option>
+            {roomList?.items.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.code}
+                {r.name ? ` - ${r.name}` : ""}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={generateQr}
+            disabled={qrLoading || !qrRoomId}
+            className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+          >
+            {qrLoading ? "Generating..." : "Generate QR code"}
+          </button>
+          {qrError && <p className="text-xs text-red-600">{qrError}</p>}
+          {qrImage && (
+            <div className="flex flex-col items-center gap-1">
+              <img
+                src={qrImage}
+                alt="Room QR code"
+                className="h-40 w-40 object-contain"
+              />
+              <a
+                href={qrImage}
+                download={`room-${qrRoomId}-qr.png`}
+                className="text-xs text-gray-700 underline"
+              >
+                Download
+              </a>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  };
 
   const renderSuperadmin = () => {
     const editableUsers =
