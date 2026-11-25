@@ -177,13 +177,18 @@ export default function AdminPage() {
                 <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white">
                   <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
                   <span className="ml-1">
-                    - {e.kind}
+                    {e.actor?.username && (
+                      <>
+                        <span className="font-semibold">Worker:</span> {e.actor.username},{" "}
+                      </>
+                    )}
+                    <span className="font-semibold">{e.kind}</span>
                     {e.old_value && e.new_value
-                      ? ` ${e.old_value} > ${e.new_value}`
+                      ? `: ${e.old_value} -> ${e.new_value}`
                       : e.new_value
-                      ? ` ${e.new_value}`
+                      ? `: ${e.new_value}`
                       : e.old_value
-                      ? ` ${e.old_value}`
+                      ? `: ${e.old_value}`
                       : ""}
                   </span>
                 </li>
@@ -232,7 +237,8 @@ export default function AdminPage() {
             <ul className="space-y-1 text-xs text-gray-700">
               {roomList.items.map((r) => (
                 <li key={r.id} className="rounded bg-gray-600 px-2 py-1 text-white">
-                  <span className="font-semibold">{r.code}</span>{" "}
+                  <span className="font-semibold">{r.code}</span>
+                  {r.name ? <span className="ml-1">- {r.name}</span> : null}
                 </li>
               ))}
               {roomList.items.length === 0 && (
