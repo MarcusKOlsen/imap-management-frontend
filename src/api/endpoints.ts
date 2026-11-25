@@ -42,6 +42,7 @@ export const ENDPOINTS = {
       claim: (id: number) => `/issues/${id}/claim`,
       getPhoto: (issueId: number, photoId: number) =>
         `/issues/${issueId}/photos/${photoId}`,
+      getEvents: "/events",
     },
   },
 } as const;

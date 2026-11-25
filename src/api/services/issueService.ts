@@ -15,6 +15,8 @@ import type {
   UploadPhotoRequest,
   MapIssueOut,
   MapIssueParams,
+  GetEventsParams,
+  PagedLogEventOut,
 } from "../types/issue";
 
 export const issueService = {
@@ -96,4 +98,11 @@ export const issueService = {
       query: params,
     });
   },
+
+  getEvents: async (params: GetEventsParams): Promise<PagedLogEventOut> => {
+    return apiRequest<PagedLogEventOut>(ENDPOINTS.issues.staff.getEvents, {
+      method: "GET",
+      query: params,
+    })
+  }
 };
