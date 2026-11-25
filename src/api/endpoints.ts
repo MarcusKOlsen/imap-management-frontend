@@ -8,7 +8,7 @@ export const ENDPOINTS = {
   staff: {
     listUsers: "/staff/users",
     createWorker: "/staff/users",
-    changeRole: (id: number) =>  `/staff/users/${id}`,
+    changeRole: (id: number) => `/staff/users/${id}`,
   },
 
   rooms: {

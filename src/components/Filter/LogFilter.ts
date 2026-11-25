@@ -15,7 +15,7 @@ export function filterLogs(
     if (state.kind && e.kind !== state.kind) return false;
     if (state.worker && e.actor?.username !== state.worker) return false;
     if (!q) return true;
-    
+
     return [
       e.kind,
       String(e.issue_id),

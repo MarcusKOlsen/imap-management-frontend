@@ -40,14 +40,14 @@ export const authService = {
     });
   },
 
-  createWorker: async(creds: CreateWorkerRequest): Promise<Me> => {
+  createWorker: async (creds: CreateWorkerRequest): Promise<Me> => {
     return apiRequest<Me>(ENDPOINTS.staff.createWorker, {
       method: "POST",
       body: JSON.stringify(creds),
     });
   },
 
-  changeRole: async(id: number, role: ChangeRoleRequest): Promise<Me> => {
+  changeRole: async (id: number, role: ChangeRoleRequest): Promise<Me> => {
     return apiRequest<Me>(ENDPOINTS.staff.changeRole(id), {
       method: "PATCH",
       body: JSON.stringify(role),

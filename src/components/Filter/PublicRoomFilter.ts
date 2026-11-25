@@ -33,7 +33,9 @@ export function publicRoomFilterOptions(page: PagedRoomSearchOut) {
   return {
     buildings: Array.from(
       new Set(
-        page.items.map((r) => r.building).filter((b): b is string => Boolean(b)),
+        page.items
+          .map((r) => r.building)
+          .filter((b): b is string => Boolean(b)),
       ),
     ).sort(),
     floors: Array.from(
