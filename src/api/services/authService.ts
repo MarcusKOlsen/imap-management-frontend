@@ -31,4 +31,10 @@ export const authService = {
       method: "GET",
     });
   },
+
+  listUsers: async(): Promise<Me[]> => {
+    return apiRequest<Me[]>(ENDPOINTS.staff.listUsers, {
+      method: "GET",
+    });
+  },
 };
