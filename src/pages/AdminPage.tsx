@@ -40,9 +40,7 @@ export default function AdminPage() {
         if (!ignore) setMe(me);
       } catch (err) {
         if (!ignore) {
-          setError(
-            err instanceof Error ? err.message : "Failed to load user.",
-          );
+          setError(err instanceof Error ? err.message : "Failed to load user.");
         }
       }
     })();
@@ -56,13 +54,13 @@ export default function AdminPage() {
   const isSuperadmin = role === "superadmin";
 
   useEffect(() => {
-    if (!me) return;
+  if (!me) return;
     let ignore = false;
 
-    setLoading(true);
-    setError(null);
-
     (async () => {
+      setLoading(true);
+      setError(null);
+
       try {
         const [workers, rooms, log] = await Promise.all([
           authService.listUsers(),
@@ -96,9 +94,7 @@ export default function AdminPage() {
       const log = await issueService.getEvents({});
       setLogList(log);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to refresh log.",
-      );
+      setError(err instanceof Error ? err.message : "Failed to refresh log.");
     } finally {
       setLogRefreshing(false);
     }
@@ -164,10 +160,10 @@ export default function AdminPage() {
                 {e.old_value && e.new_value
                   ? `: ${e.old_value} -> ${e.new_value}`
                   : e.new_value
-                  ? `: ${e.new_value}`
-                  : e.old_value
-                  ? `: ${e.old_value}`
-                  : ""}
+                    ? `: ${e.new_value}`
+                    : e.old_value
+                      ? `: ${e.old_value}`
+                      : ""}
               </span>
             </li>
           ))}
@@ -306,7 +302,6 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-white text-gray-800">
       <main className="p-2 md:p-4">
-
         {/* Mobile */}
         <div className="flex flex-col md:hidden">
           <nav className="mb-3 flex flex-col divide-y divide-gray-300 border-y border-gray-300">
@@ -320,8 +315,8 @@ export default function AdminPage() {
                       ? "font-semibold text-[#F05B43]"
                       : "font-semibold text-gray-900"
                     : t === "superadmin"
-                    ? "text-[#F05B43]"
-                    : "text-gray-600"
+                      ? "text-[#F05B43]"
+                      : "text-gray-600"
                 }`}
               >
                 {tabLabel(t)}

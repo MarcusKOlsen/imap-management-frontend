@@ -32,7 +32,7 @@ export const authService = {
     });
   },
 
-  listUsers: async(): Promise<Me[]> => {
+  listUsers: async (): Promise<Me[]> => {
     return apiRequest<Me[]>(ENDPOINTS.staff.listUsers, {
       method: "GET",
     });

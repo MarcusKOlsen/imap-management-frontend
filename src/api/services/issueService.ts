@@ -103,6 +103,6 @@ export const issueService = {
     return apiRequest<PagedLogEventOut>(ENDPOINTS.issues.staff.getEvents, {
       method: "GET",
       query: params,
-    })
-  }
+    });
+  },
 };

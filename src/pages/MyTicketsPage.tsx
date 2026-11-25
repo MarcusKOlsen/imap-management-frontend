@@ -1,3 +1,3 @@
 export default function MyTicketsPage() {
-    return <>TEMP</>
+  return <>TEMP</>;
 }

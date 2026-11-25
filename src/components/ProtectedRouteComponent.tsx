@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
-import type { Me, StaffRole } from "../api/types/auth";
+import type { StaffRole } from "../api/types/auth";
 import { authService } from "../api/services/authService";
 
 type Props = {
@@ -8,12 +8,14 @@ type Props = {
   allowedRoles?: StaffRole[];
 };
 
-export default function ProtectedRouteComponent({ children, allowedRoles }: Props) {
+export default function ProtectedRouteComponent({
+  children,
+  allowedRoles,
+}: Props) {
   const location = useLocation();
-  const [me, setMe] = useState<Me | null>(null);
-  const [status, setStatus] = useState<"loading" | "ok" | "unauth" | "forbidden">(
-    "loading",
-  );
+  const [status, setStatus] = useState<
+    "loading" | "ok" | "unauth" | "forbidden"
+  >("loading");
 
   useEffect(() => {
     let ignore = false;
@@ -22,7 +24,6 @@ export default function ProtectedRouteComponent({ children, allowedRoles }: Prop
       try {
         const me = await authService.getMe();
         if (ignore) return;
-        setMe(me);
 
         if (allowedRoles && !allowedRoles.includes(me.role)) {
           setStatus("forbidden");
@@ -49,9 +50,7 @@ export default function ProtectedRouteComponent({ children, allowedRoles }: Prop
 
   if (status === "forbidden") {
     return (
-      <div className="p-6 text-sm text-red-600">
-        Incorrect permission.
-      </div>
+      <div className="p-6 text-sm text-red-600">Incorrect permission.</div>
     );
   }
 

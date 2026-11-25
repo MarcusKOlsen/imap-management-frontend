@@ -24,7 +24,6 @@ export default function App() {
 
         {/* Navbar */}
         <Route element={<LayoutComponent />}>
-
           {/* Public */}
           <Route path="/" element={<MapComponent />} />
 
@@ -45,8 +44,24 @@ export default function App() {
               </ProtectedRouteComponent>
             }
           />
-          <Route path="/mytickets" element={<ProtectedRouteComponent> <MyTicketsPage /> </ProtectedRouteComponent>} />
-          <Route path="/support" element={<ProtectedRouteComponent> <SupportPage /> </ProtectedRouteComponent>} />
+          <Route
+            path="/mytickets"
+            element={
+              <ProtectedRouteComponent>
+                {" "}
+                <MyTicketsPage />{" "}
+              </ProtectedRouteComponent>
+            }
+          />
+          <Route
+            path="/support"
+            element={
+              <ProtectedRouteComponent>
+                {" "}
+                <SupportPage />{" "}
+              </ProtectedRouteComponent>
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>
