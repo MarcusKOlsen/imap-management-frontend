@@ -31,6 +31,11 @@ export default function AdminPage() {
   const [createRoomError, setCreateRoomError] = useState<string | null>(null);
   const [createRoomSuccess, setCreateRoomSuccess] = useState(false);
 
+  const [qrRoomId, setQrRoomId] = useState("");
+  const [qrImage, setQrImage] = useState<string | null>(null);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState<string | null>(null);
+
   useEffect(() => {
     let ignore = false;
 
@@ -54,7 +59,7 @@ export default function AdminPage() {
   const isSuperadmin = role === "superadmin";
 
   useEffect(() => {
-  if (!me) return;
+    if (!me) return;
     let ignore = false;
 
     (async () => {
@@ -86,6 +91,13 @@ export default function AdminPage() {
       ignore = true;
     };
   }, [me]);
+
+  // Revoke the object URL whenever it is replaced or on unmount
+  useEffect(() => {
+    return () => {
+      if (qrImage) URL.revokeObjectURL(qrImage);
+    };
+  }, [qrImage]);
 
   const refreshLog = async () => {
     setLogRefreshing(true);
@@ -131,6 +143,23 @@ export default function AdminPage() {
       );
     } finally {
       setCreatingRoom(false);
+    }
+  };
+
+  const generateQr = async () => {
+    if (!qrRoomId) return;
+    setQrLoading(true);
+    setQrError(null);
+
+    try {
+      const blob = await roomService.getRoomQr(Number(qrRoomId));
+      setQrImage(URL.createObjectURL(blob));
+    } catch (err) {
+      setQrError(
+        err instanceof Error ? err.message : "Failed to generate QR code.",
+      );
+    } finally {
+      setQrLoading(false);
     }
   };
 
@@ -222,6 +251,50 @@ export default function AdminPage() {
           )}
         </ul>
       )}
+      <div className="mt-2 flex flex-col items-center gap-2">
+        <select
+          value={qrRoomId}
+          onChange={(e) => {
+            setQrRoomId(e.target.value);
+            setQrError(null);
+            setQrImage(null);
+          }}
+          disabled={!roomList || roomList.items.length === 0}
+          className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+        >
+          <option value="">Select a room</option>
+          {roomList?.items.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.code}
+              {r.name ? ` - ${r.name}` : ""}
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={generateQr}
+          disabled={qrLoading || !qrRoomId}
+          className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+        >
+          {qrLoading ? "Generating..." : "Generate QR code"}
+        </button>
+        {qrError && <p className="text-xs text-red-600">{qrError}</p>}
+        {qrImage && (
+          <div className="flex flex-col items-center gap-1">
+            <img
+              src={qrImage}
+              alt="Room QR code"
+              className="h-40 w-40 object-contain"
+            />
+            <a
+              href={qrImage}
+              download={`room-${qrRoomId}-qr.png`}
+              className="text-xs text-gray-700 underline"
+            >
+              Download
+            </a>
+          </div>
+        )}
+      </div>
     </section>
   );
 

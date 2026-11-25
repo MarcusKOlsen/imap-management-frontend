@@ -77,7 +77,7 @@ export default function LoginPage() {
           </div>
 
           <button
-            className="border min-w-sm mt-2"
+            className="border w-full sm:w-auto sm:min-w-sm mt-2 py-2 rounded"
             type="submit"
             disabled={isLoading}
           >
