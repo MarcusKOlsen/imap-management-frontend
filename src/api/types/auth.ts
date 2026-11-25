@@ -9,6 +9,15 @@ export interface RefreshRequest {
   refresh: string;
 }
 
+export interface ChangeRoleRequest {
+  role: StaffRole;
+}
+
+export interface CreateWorkerRequest {
+  username: string;
+  password: string;
+}
+
 //--------------------------------
 // Responses
 
