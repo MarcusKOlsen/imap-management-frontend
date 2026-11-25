@@ -15,6 +15,8 @@ export default function AdminPage() {
   const [roomList, setRoomList] = useState<PagedStaffRoomOut>();
   const [logList, setLogList] = useState<PagedLogEventOut>();
 
+  const [logRefreshing, setLogRefreshing] = useState(false);
+
   useEffect(() => {
     let ignore = false;
 
@@ -73,6 +75,21 @@ export default function AdminPage() {
     };
   }, [me]);
 
+  const refreshLog = async () => {
+    setLogRefreshing(true);
+    setError(null);
+    try {
+      const log = await issueService.getEvents({});
+      setLogList(log);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to refresh log.",
+      );
+    } finally {
+      setLogRefreshing(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white text-gray-800">
       <header className="flex items-center justify-between border-b border-gray-500 px-6 py-3">
@@ -95,7 +112,6 @@ export default function AdminPage() {
         </nav>
       </header>
 
-      {/* 4 cols if superadmin, 3 cols if not */}
       <main
         className={`grid gap-4 p-4 ${
           isSuperadmin
@@ -113,16 +129,15 @@ export default function AdminPage() {
               {logList.items.map((e) => (
                 <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white">
                   <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
-                  {/* Always shows e.kind, show old value > new value if both are not null, and only show new value if old value is null */}
                   <span className="ml-1">
                     - {e.kind}
                     {e.old_value && e.new_value
-                        ? ` ${e.old_value} > ${e.new_value}`
-                        : e.new_value
-                        ? ` ${e.new_value}`
-                        : e.old_value
-                            ? ` ${e.old_value}`
-                            : ""}
+                      ? ` ${e.old_value} > ${e.new_value}`
+                      : e.new_value
+                      ? ` ${e.new_value}`
+                      : e.old_value
+                      ? ` ${e.old_value}`
+                      : ""}
                   </span>
                 </li>
               ))}
@@ -131,6 +146,15 @@ export default function AdminPage() {
               )}
             </ul>
           )}
+          <div className="mt-2 flex justify-center">
+            <button
+              onClick={refreshLog}
+              disabled={logRefreshing}
+              className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+            >
+              {logRefreshing ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
         </section>
 
         {/* WORKERS */}
