@@ -142,7 +142,7 @@ export default function AdminPage() {
             <ul className="space-y-1 text-xs text-gray-700">
               {workerList.map((w) => (
                 <li key={w.id} className="rounded bg-gray-600 px-2 py-1 text-white">
-                  {w.username}
+                  {w.username} - {w.role}
                 </li>
               ))}
               {workerList.length === 0 && (
