@@ -21,6 +21,7 @@ export default function AdminPage() {
   const [logRefreshing, setLogRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("log");
 
+  // Room creation
   const [newRoom, setNewRoom] = useState({
     code: "",
     name: "",
@@ -31,10 +32,25 @@ export default function AdminPage() {
   const [createRoomError, setCreateRoomError] = useState<string | null>(null);
   const [createRoomSuccess, setCreateRoomSuccess] = useState(false);
 
+  // QR code
   const [qrRoomId, setQrRoomId] = useState("");
   const [qrImage, setQrImage] = useState<string | null>(null);
   const [qrLoading, setQrLoading] = useState(false);
   const [qrError, setQrError] = useState<string | null>(null);
+
+  // Grant/Ungrant admin
+  const [roleUserId, setRoleUserId] = useState("");
+  const [roleUpdating, setRoleUpdating] = useState(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
+  const [roleSuccess, setRoleSuccess] = useState<string | null>(null);
+
+  // Create worker
+  const [newWorker, setNewWorker] = useState({ username: "", password: "" });
+  const [creatingWorker, setCreatingWorker] = useState(false);
+  const [createWorkerError, setCreateWorkerError] = useState<string | null>(
+    null,
+  );
+  const [createWorkerSuccess, setCreateWorkerSuccess] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -112,6 +128,18 @@ export default function AdminPage() {
     }
   };
 
+  const refreshWorkers = async () => {
+    setError(null);
+    try {
+      const workers = await authService.listUsers();
+      setWorkerList(workers);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to refresh workers.",
+      );
+    }
+  };
+
   const setNewRoomField = (field: keyof typeof newRoom, value: string) => {
     setNewRoom({ ...newRoom, [field]: value });
     setCreateRoomSuccess(false);
@@ -139,7 +167,7 @@ export default function AdminPage() {
       setCreateRoomSuccess(true);
     } catch (err) {
       setCreateRoomError(
-        err instanceof Error ? err.message : "Failed to create room.",
+        err instanceof Error ? err.message : "Failed to create room",
       );
     } finally {
       setCreatingRoom(false);
@@ -156,10 +184,51 @@ export default function AdminPage() {
       setQrImage(URL.createObjectURL(blob));
     } catch (err) {
       setQrError(
-        err instanceof Error ? err.message : "Failed to generate QR code.",
+        err instanceof Error ? err.message : "Failed to generate QR code",
       );
     } finally {
       setQrLoading(false);
+    }
+  };
+
+  const setRole = async (target: StaffRole) => {
+    if (!roleUserId) return;
+    setRoleUpdating(true);
+    setRoleError(null);
+    setRoleSuccess(null);
+
+    try {
+      await authService.changeRole(Number(roleUserId), { role: target });
+      await refreshWorkers();
+      setRoleSuccess(`Role updated to ${target}.`);
+    } catch (err) {
+      setRoleError(
+        err instanceof Error ? err.message : "Failed to update role",
+      );
+    } finally {
+      setRoleUpdating(false);
+    }
+  };
+
+  const createWorker = async () => {
+    setCreatingWorker(true);
+    setCreateWorkerError(null);
+    setCreateWorkerSuccess(false);
+
+    try {
+      await authService.createWorker({
+        username: newWorker.username,
+        password: newWorker.password,
+      });
+      await refreshWorkers();
+      setNewWorker({ username: "", password: "" });
+      setCreateWorkerSuccess(true);
+    } catch (err) {
+      setCreateWorkerError(
+        err instanceof Error ? err.message : "Failed to create worker",
+      );
+    } finally {
+      setCreatingWorker(false);
     }
   };
 
@@ -298,75 +367,184 @@ export default function AdminPage() {
     </section>
   );
 
-  const renderSuperadmin = () => (
-    <aside className="rounded bg-[#F05B43] p-4 text-white">
-      <h2 className="mb-3 text-center text-sm font-medium">SUPERADMIN</h2>
+  const renderSuperadmin = () => {
+    const editableUsers =
+      workerList?.filter((w) => w.role !== "superadmin") ?? [];
+    const selectedUser = workerList?.find((w) => String(w.id) === roleUserId);
+    const isAdminSelected = selectedUser?.role === "admin";
 
-      <div className="space-y-2 border-t border-white/30 pt-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide">
-          Create room
-        </h3>
+    return (
+      <aside className="rounded bg-[#F05B43] p-4 text-white">
+        <h2 className="mb-3 text-center text-sm font-medium">SUPERADMIN</h2>
 
-        <label className="block text-xs">
-          Code *
-          <input
-            className={inputClass}
-            value={newRoom.code}
-            onChange={(e) => setNewRoomField("code", e.target.value)}
-          />
-        </label>
+        <div className="space-y-2 border-t border-white/30 pt-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wide">
+            Create room
+          </h3>
 
-        <label className="block text-xs">
-          Name
-          <input
-            className={inputClass}
-            value={newRoom.name}
-            onChange={(e) => setNewRoomField("name", e.target.value)}
-          />
-        </label>
+          <label className="block text-xs">
+            Code *
+            <input
+              className={inputClass}
+              value={newRoom.code}
+              onChange={(e) => setNewRoomField("code", e.target.value)}
+            />
+          </label>
 
-        <label className="block text-xs">
-          Building *
-          <input
-            className={inputClass}
-            value={newRoom.building}
-            onChange={(e) => setNewRoomField("building", e.target.value)}
-          />
-        </label>
+          <label className="block text-xs">
+            Name
+            <input
+              className={inputClass}
+              value={newRoom.name}
+              onChange={(e) => setNewRoomField("name", e.target.value)}
+            />
+          </label>
 
-        <label className="block text-xs">
-          Floor *
-          <input
-            type="number"
-            className={inputClass}
-            value={newRoom.floor}
-            onChange={(e) => setNewRoomField("floor", e.target.value)}
-          />
-        </label>
+          <label className="block text-xs">
+            Building *
+            <input
+              className={inputClass}
+              value={newRoom.building}
+              onChange={(e) => setNewRoomField("building", e.target.value)}
+            />
+          </label>
 
-        <button
-          type="button"
-          onClick={createRoom}
-          disabled={
-            creatingRoom ||
-            !newRoom.code.trim() ||
-            !newRoom.building.trim() ||
-            !newRoom.floor.trim()
-          }
-          className="mt-1 w-full rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
-        >
-          {creatingRoom ? "Creating…" : "Create room"}
-        </button>
+          <label className="block text-xs">
+            Floor *
+            <input
+              type="number"
+              className={inputClass}
+              value={newRoom.floor}
+              onChange={(e) => setNewRoomField("floor", e.target.value)}
+            />
+          </label>
 
-        {createRoomError && (
-          <p className="text-xs text-white">{createRoomError}</p>
-        )}
-        {createRoomSuccess && (
-          <p className="text-xs text-white">Room created.</p>
-        )}
-      </div>
-    </aside>
-  );
+          <button
+            type="button"
+            onClick={createRoom}
+            disabled={
+              creatingRoom ||
+              !newRoom.code.trim() ||
+              !newRoom.building.trim() ||
+              !newRoom.floor.trim()
+            }
+            className="mt-1 w-full rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
+          >
+            {creatingRoom ? "Creating…" : "Create room"}
+          </button>
+
+          {createRoomError && (
+            <p className="text-xs text-white">{createRoomError}</p>
+          )}
+          {createRoomSuccess && (
+            <p className="text-xs text-white">Room created.</p>
+          )}
+        </div>
+
+        <div className="mt-4 space-y-2 border-t border-white/30 pt-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wide">
+            Admin status
+          </h3>
+
+          <label className="block text-xs">
+            User
+            <select
+              className={inputClass}
+              value={roleUserId}
+              onChange={(e) => {
+                setRoleUserId(e.target.value);
+                setRoleError(null);
+                setRoleSuccess(null);
+              }}
+              disabled={editableUsers.length === 0}
+            >
+              <option value="">Select a user</option>
+              {editableUsers.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.username} ({w.role})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setRole("admin")}
+              disabled={roleUpdating || !roleUserId || isAdminSelected}
+              className="mt-1 flex-1 rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
+            >
+              {roleUpdating ? "Updating…" : "Grant admin"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRole("worker")}
+              disabled={roleUpdating || !roleUserId || !isAdminSelected}
+              className="mt-1 flex-1 rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
+            >
+              {roleUpdating ? "Updating…" : "Ungrant admin"}
+            </button>
+          </div>
+
+          {roleError && <p className="text-xs text-white">{roleError}</p>}
+          {roleSuccess && <p className="text-xs text-white">{roleSuccess}</p>}
+        </div>
+
+        <div className="mt-4 space-y-2 border-t border-white/30 pt-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wide">
+            Create worker
+          </h3>
+
+          <label className="block text-xs">
+            Username *
+            <input
+              className={inputClass}
+              value={newWorker.username}
+              onChange={(e) => {
+                setNewWorker({ ...newWorker, username: e.target.value });
+                setCreateWorkerError(null);
+                setCreateWorkerSuccess(false);
+              }}
+            />
+          </label>
+
+          <label className="block text-xs">
+            Password *
+            <input
+              type="password"
+              className={inputClass}
+              value={newWorker.password}
+              onChange={(e) => {
+                setNewWorker({ ...newWorker, password: e.target.value });
+                setCreateWorkerError(null);
+                setCreateWorkerSuccess(false);
+              }}
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={createWorker}
+            disabled={
+              creatingWorker ||
+              !newWorker.username.trim() ||
+              !newWorker.password.trim()
+            }
+            className="mt-1 w-full rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
+          >
+            {creatingWorker ? "Creating…" : "Create worker"}
+          </button>
+
+          {createWorkerError && (
+            <p className="text-xs text-white">{createWorkerError}</p>
+          )}
+          {createWorkerSuccess && (
+            <p className="text-xs text-white">Worker created.</p>
+          )}
+        </div>
+      </aside>
+    );
+  };
 
   const tabs: Tab[] = isSuperadmin
     ? ["log", "workers", "rooms", "superadmin"]
