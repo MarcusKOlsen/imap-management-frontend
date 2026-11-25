@@ -57,7 +57,7 @@ export interface UploadPhotoRequest {
 
 export interface GetEventsParams {
   limit?: number;
-  offset: number;
+  offset?: number;
 }
 //--------------------------------------
 // Responses

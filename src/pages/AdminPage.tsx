@@ -1,10 +1,77 @@
-import type { StaffRole } from "../api/types/auth";
+import { useEffect, useState } from "react";
+import type { StaffRole, Me } from "../api/types/auth";
+import type { PagedStaffRoomOut } from "../api/types/room";
+import type { PagedLogEventOut } from "../api/types/issue";
+import { authService } from "../api/services/authService";
+import { roomService } from "../api/services/roomService";
+import { issueService } from "../api/services/issueService";
 
 export default function AdminPage() {
-  // TODO: replace with real role from authService.getMe()
-  const role: StaffRole = "superadmin";
+  const [me, setMe] = useState<Me | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
+  const [workerList, setWorkerList] = useState<Me[] | null>(null);
+  const [roomList, setRoomList] = useState<PagedStaffRoomOut>();
+  const [logList, setLogList] = useState<PagedLogEventOut>();
+
+  useEffect(() => {
+    let ignore = false;
+
+    (async () => {
+      try {
+        const me = await authService.getMe();
+        if (!ignore) setMe(me);
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load user.",
+          );
+        }
+      }
+    })();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const role: StaffRole | undefined = me?.role;
   const isSuperadmin = role === "superadmin";
+
+  useEffect(() => {
+    if (!me) return;
+    let ignore = false;
+
+    setLoading(true);
+    setError(null);
+
+    (async () => {
+      try {
+        const [workers, rooms, log] = await Promise.all([
+          authService.listUsers(),
+          roomService.listRooms({}),
+          issueService.getEvents({}),
+        ]);
+        if (ignore) return;
+        setWorkerList(workers);
+        setRoomList(rooms);
+        setLogList(log);
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load admin data.",
+          );
+        }
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+
+    return () => {
+      ignore = true;
+    };
+  }, [me]);
 
   return (
     <div className="min-h-screen bg-white text-gray-800">
@@ -28,6 +95,7 @@ export default function AdminPage() {
         </nav>
       </header>
 
+      {/* 4 cols if superadmin, 3 cols if not */}
       <main
         className={`grid gap-4 p-4 ${
           isSuperadmin
@@ -38,19 +106,66 @@ export default function AdminPage() {
         {/* LOG */}
         <section className="rounded border border-gray-400 bg-gray-50 p-3">
           <h2 className="mb-2 text-center text-lg font-medium">LOG</h2>
+          {loading && <p className="text-xs text-gray-500">Loading…</p>}
+          {error && <p className="text-xs text-red-600">{error}</p>}
+          {!loading && !error && logList && (
+            <ul className="space-y-1 text-xs text-gray-700">
+              {logList.items.map((e) => (
+                <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white">
+                  <span className="font-semibold">#{e.issue_id}</span>{" "}
+                  <span className="text-gray-300">{e.room}</span>
+                  <span className="ml-1">— {e.note || e.new_value}</span>
+                </li>
+              ))}
+              {logList.items.length === 0 && (
+                <li className="text-gray-500">No events.</li>
+              )}
+            </ul>
+          )}
         </section>
 
         {/* WORKERS */}
         <section className="rounded border border-gray-400 bg-gray-50 p-3">
           <h2 className="mb-2 text-center text-lg font-medium">WORKERS</h2>
+          {loading && <p className="text-xs text-gray-500">Loading…</p>}
+          {error && <p className="text-xs text-red-600">{error}</p>}
+          {!loading && !error && workerList && (
+            <ul className="space-y-1 text-xs text-gray-700">
+              {workerList.map((w) => (
+                <li key={w.id} className="rounded bg-gray-600 px-2 py-1 text-white">
+                  {w.username}
+                </li>
+              ))}
+              {workerList.length === 0 && (
+                <li className="text-gray-500">No workers.</li>
+              )}
+            </ul>
+          )}
         </section>
 
         {/* ROOMS */}
         <section className="rounded border border-gray-400 bg-gray-50 p-3">
           <h2 className="mb-2 text-center text-lg font-medium">ROOMS</h2>
+          {loading && <p className="text-xs text-gray-500">Loading…</p>}
+          {error && <p className="text-xs text-red-600">{error}</p>}
+          {!loading && !error && roomList && (
+            <ul className="space-y-1 text-xs text-gray-700">
+              {roomList.items.map((r) => (
+                <li key={r.id} className="rounded bg-gray-600 px-2 py-1 text-white">
+                  <span className="font-semibold">{r.code}</span>{" "}
+                  <span className="text-gray-300">
+                    {r.building} · F{r.floor}
+                  </span>
+                </li>
+              ))}
+              {roomList.items.length === 0 && (
+                <li className="text-gray-500">No rooms.</li>
+              )}
+            </ul>
+          )}
         </section>
 
-        {/* SUPERADMIN (conditional) */}
+        {/* SUPERADMIN*/}
         {isSuperadmin && (
           <aside className="rounded bg-[#F05B43] p-4 text-white">
             <h2 className="mb-2 text-center text-sm font-medium">
