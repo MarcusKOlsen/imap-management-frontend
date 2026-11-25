@@ -112,9 +112,18 @@ export default function AdminPage() {
             <ul className="space-y-1 text-xs text-gray-700">
               {logList.items.map((e) => (
                 <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white">
-                  <span className="font-semibold">#{e.issue_id}</span>{" "}
-                  <span className="text-gray-300">{e.room}</span>
-                  <span className="ml-1">— {e.note || e.new_value}</span>
+                  <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
+                  {/* Always shows e.kind, show old value > new value if both are not null, and only show new value if old value is null */}
+                  <span className="ml-1">
+                    - {e.kind}
+                    {e.old_value && e.new_value
+                        ? ` ${e.old_value} > ${e.new_value}`
+                        : e.new_value
+                        ? ` ${e.new_value}`
+                        : e.old_value
+                            ? ` ${e.old_value}`
+                            : ""}
+                  </span>
                 </li>
               ))}
               {logList.items.length === 0 && (
@@ -153,9 +162,6 @@ export default function AdminPage() {
               {roomList.items.map((r) => (
                 <li key={r.id} className="rounded bg-gray-600 px-2 py-1 text-white">
                   <span className="font-semibold">{r.code}</span>{" "}
-                  <span className="text-gray-300">
-                    {r.building} · F{r.floor}
-                  </span>
                 </li>
               ))}
               {roomList.items.length === 0 && (
