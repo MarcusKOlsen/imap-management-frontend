@@ -7,13 +7,15 @@ export default function NavbarComponent() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(
-    () => !!localStorage.getItem("accessToken")
+    () => !!localStorage.getItem("accessToken"),
   );
   const [me, setMe] = useState<Me | null>(null);
-  const [meLoading, setMeLoading] = useState(false);
   const [meError, setMeError] = useState<string | null>(null);
 
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const shouldFetchMe = menuOpen && isLoggedIn && !me && !meError;
+  const meLoading = shouldFetchMe;
 
   const handleLogout = () => {
     authService.logout();
@@ -48,11 +50,9 @@ export default function NavbarComponent() {
 
   // Load Me data in hamburger menu. I like writing hamburger in code comments
   useEffect(() => {
-    if (!menuOpen || !isLoggedIn || me) return;
+    if (!shouldFetchMe) return;
 
     let ignore = false;
-    setMeLoading(true);
-    setMeError(null);
 
     (async () => {
       try {
@@ -60,15 +60,15 @@ export default function NavbarComponent() {
         if (!ignore) setMe(result);
       } catch (err) {
         if (!ignore) {
-          setMeError(err instanceof Error ? err.message : "Failed to load user.");
+          setMeError(err instanceof Error ? err.message : "Load user failed.");
         }
-      } finally {
-        if (!ignore) setMeLoading(false);
       }
     })();
 
-    return () => { ignore = true; };
-  }, [menuOpen, isLoggedIn, me]);
+    return () => {
+      ignore = true;
+    };
+  }, [shouldFetchMe]);
 
   const navItemClass = ({ isActive }: { isActive: boolean }) =>
     `rounded px-4 py-1.5 text-sm ${
@@ -109,14 +109,21 @@ export default function NavbarComponent() {
           </button>
 
           {menuOpen && isLoggedIn && (
-            <div role="menu" className="absolute right-0 z-10 mt-2 w-56 rounded border border-gray-300 bg-white shadow-md">
+            <div
+              role="menu"
+              className="absolute right-0 z-10 mt-2 w-56 rounded border border-gray-300 bg-white shadow-md"
+            >
               <div className="border-b border-gray-200 px-4 py-2">
                 {meLoading && <p className="text-xs text-gray-500">Loading…</p>}
                 {meError && <p className="text-xs text-red-600">{meError}</p>}
                 {me && (
                   <>
-                    <p className="text-sm font-semibold text-gray-800">{me.username}</p>
-                    <p className="text-xs capitalize text-gray-500">{me.role}</p>
+                    <p className="text-sm font-semibold text-gray-800">
+                      {me.username}
+                    </p>
+                    <p className="text-xs capitalize text-gray-500">
+                      {me.role}
+                    </p>
                   </>
                 )}
               </div>
