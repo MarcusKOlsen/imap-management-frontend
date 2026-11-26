@@ -1,8 +1,17 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import MapComponent from "../components/MapComponent";
+import TicketsComponent from "../components/TicketsComponent";
+import RoomsComponent from "../components/RoomsComponent";
+import { authStorage } from "../api/authStorage";
 
 export default function MapPage() {
   const [mobileTab, setMobileTab] = useState<"tickets" | "map">("map");
+
+  const isLoggedIn = useSyncExternalStore(
+    authStorage.subscribe,
+    authStorage.isLoggedIn,
+    () => false,
+  );
 
   return (
     <div className="flex flex-col md:flex-row h-full w-full bg-white">
@@ -17,7 +26,7 @@ export default function MapPage() {
               : "text-gray-600 hover:bg-gray-50"
           }`}
         >
-          TICKETS
+          {isLoggedIn ? "TICKETS" : "ROOMS"}
         </button>
         <button
           onClick={() => setMobileTab("map")}
@@ -31,15 +40,14 @@ export default function MapPage() {
         </button>
       </div>
 
-      {/* Ticket */}
       <div
-        className={`w-full md:w-1/2 h-full overflow-y-auto border-gray-300 md:border-l ${
+        className={`w-full md:w-1/2 h-full overflow-y-auto border-gray-300 md:border-l bg-gray-50 ${
           mobileTab === "tickets" ? "block" : "hidden md:block"
         }`}
       >
+        {isLoggedIn ? <TicketsComponent /> : <RoomsComponent />}
       </div>
 
-      {/* Map */}
       <div
         className={`w-full md:w-1/2 h-full relative ${
           mobileTab === "map" ? "block" : "hidden md:block"
