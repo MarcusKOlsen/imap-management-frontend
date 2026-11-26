@@ -297,25 +297,69 @@ export default function AdminPage() {
   );
 
   const workersPanel = (
-    <SearchableListComponent
-      title="WORKERS"
-      items={workerList ?? undefined}
-      query={workerSearch}
-      onQueryChange={setWorkerSearch}
-      loading={loading}
-      error={error}
-      emptyText="No workers."
-      noMatchText="No matched workers."
-      matches={(w, q) =>
-        w.username.toLowerCase().includes(q) || w.role.toLowerCase().includes(q)
-      }
-      renderItem={(w) => (
-        <li key={w.id} className="rounded bg-gray-600 px-2 py-1 text-white">
-          {w.username} - {w.role}
-        </li>
-      )}
-    />
-  );
+  <SearchableListComponent
+    title="WORKERS"
+    items={workerList ?? undefined}
+    query={workerSearch}
+    onQueryChange={setWorkerSearch}
+    loading={loading}
+    error={error}
+    emptyText="No workers."
+    noMatchText="No matched workers."
+    matches={(w, q) =>
+      w.username.toLowerCase().includes(q) || w.role.toLowerCase().includes(q)
+    }
+    renderItem={(w) => (
+      <li key={w.id} className="rounded bg-gray-600 px-2 py-1 text-white">
+        {w.username} - {w.role}
+      </li>
+    )}
+    footer={
+      <div className="mt-2 flex flex-col items-center gap-2">
+        <hr className="w-full border-black" />
+        <input
+          className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400"
+          placeholder="Username"
+          value={newWorker.username}
+          onChange={(e) => {
+            setNewWorker({ ...newWorker, username: e.target.value });
+            setCreateWorkerError(null);
+            setCreateWorkerSuccess(false);
+          }}
+        />
+        <input
+          type="password"
+          className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400"
+          placeholder="Password"
+          value={newWorker.password}
+          onChange={(e) => {
+            setNewWorker({ ...newWorker, password: e.target.value });
+            setCreateWorkerError(null);
+            setCreateWorkerSuccess(false);
+          }}
+        />
+        <button
+          type="button"
+          onClick={createWorker}
+          disabled={
+            creatingWorker ||
+            !newWorker.username.trim() ||
+            !newWorker.password.trim()
+          }
+          className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+        >
+          {creatingWorker ? "Creating…" : "Create worker"}
+        </button>
+        {createWorkerError && (
+          <p className="text-xs text-red-600">{createWorkerError}</p>
+        )}
+        {createWorkerSuccess && (
+          <p className="text-xs text-green-700">Worker created.</p>
+        )}
+      </div>
+    }
+  />
+);
 
   const roomsPanel = (
     <SearchableListComponent
@@ -507,59 +551,6 @@ export default function AdminPage() {
 
           {roleError && <p className="text-xs text-white">{roleError}</p>}
           {roleSuccess && <p className="text-xs text-white">{roleSuccess}</p>}
-        </div>
-
-        <div className="mt-4 space-y-2 border-t border-white/30 pt-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wide">
-            Create worker
-          </h3>
-
-          <label className="block text-xs">
-            Username *
-            <input
-              className={inputClass}
-              value={newWorker.username}
-              onChange={(e) => {
-                setNewWorker({ ...newWorker, username: e.target.value });
-                setCreateWorkerError(null);
-                setCreateWorkerSuccess(false);
-              }}
-            />
-          </label>
-
-          <label className="block text-xs">
-            Password *
-            <input
-              type="password"
-              className={inputClass}
-              value={newWorker.password}
-              onChange={(e) => {
-                setNewWorker({ ...newWorker, password: e.target.value });
-                setCreateWorkerError(null);
-                setCreateWorkerSuccess(false);
-              }}
-            />
-          </label>
-
-          <button
-            type="button"
-            onClick={createWorker}
-            disabled={
-              creatingWorker ||
-              !newWorker.username.trim() ||
-              !newWorker.password.trim()
-            }
-            className="mt-1 w-full rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
-          >
-            {creatingWorker ? "Creating…" : "Create worker"}
-          </button>
-
-          {createWorkerError && (
-            <p className="text-xs text-white">{createWorkerError}</p>
-          )}
-          {createWorkerSuccess && (
-            <p className="text-xs text-white">Worker created.</p>
-          )}
         </div>
       </aside>
     );
