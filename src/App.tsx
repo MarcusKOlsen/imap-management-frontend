@@ -9,6 +9,7 @@ import TrackerPage from "./pages/TrackerPage";
 import AdminPage from "./pages/AdminPage";
 import SupportPage from "./pages/SupportPage";
 import MyTicketsPage from "./pages/MyTicketsPage";
+import MapPage from "./pages/MapPage";
 
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -25,7 +26,7 @@ export default function App() {
         {/* Navbar */}
         <Route element={<LayoutComponent />}>
           {/* Public */}
-          <Route path="/" element={<MapComponent />} />
+          <Route path="/" element={<MapPage />} />
 
           {/* Staff */}
           <Route
