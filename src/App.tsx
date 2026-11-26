@@ -1,4 +1,3 @@
-import MapComponent from "./components/MapComponent";
 import TestPageComponent from "./components/Testing/TestPageComponent";
 import ProtectedRouteComponent from "./components/ProtectedRouteComponent";
 import LayoutComponent from "./components/LayoutComponent";
