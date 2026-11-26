@@ -19,6 +19,11 @@ export const authService = {
     });
   },
 
+  logout(): void {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("accessToken");
+  },
+
   // Refresh service
   refresh: async (refreshToken: RefreshRequest): Promise<AccessToken> => {
     return apiRequest<AccessToken>(ENDPOINTS.auth.refresh, {
