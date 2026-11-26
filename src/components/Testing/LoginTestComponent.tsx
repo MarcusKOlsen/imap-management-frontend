@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { authStorage } from "../../api/authStorage";
 import { authService } from "../../api/services/authService";
 import type { LoginRequest, Me } from "../../api/types/auth";
+
 
 export default function LoginFields() {
   const [fieldData, setFieldData] = useState<LoginRequest>({
@@ -27,10 +29,7 @@ export default function LoginFields() {
     try {
       const tokenPair = await authService.login(fieldData);
       setMeData(null);
-
-      localStorage.setItem("accessToken", tokenPair.access);
-      localStorage.setItem("refreshToken", tokenPair.refresh);
-
+      authStorage.set(tokenPair.access, tokenPair.refresh);
       console.log("Logged in");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed");

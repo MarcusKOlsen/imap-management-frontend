@@ -1,28 +1,33 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { authService } from "../api/services/authService";
+import { authStorage } from "../api/authStorage";
 import type { Me } from "../api/types/auth";
 
 export default function NavbarComponent() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    () => !!localStorage.getItem("accessToken"),
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const isLoggedIn = useSyncExternalStore(
+    authStorage.subscribe,
+    authStorage.isLoggedIn,
+    () => false,
   );
   const [me, setMe] = useState<Me | null>(null);
   const [meError, setMeError] = useState<string | null>(null);
 
-  const menuRef = useRef<HTMLDivElement>(null);
-
+  useEffect(() => {
+    setMe(null);
+    setMeError(null);
+    setMenuOpen(false);
+  }, [isLoggedIn]);
+  
   const shouldFetchMe = menuOpen && isLoggedIn && !me && !meError;
   const meLoading = shouldFetchMe;
 
   const handleLogout = () => {
     authService.logout();
-    setIsLoggedIn(false);
-    setMenuOpen(false);
-    setMe(null);
-    setMeError(null);
     navigate("/", { replace: true });
   };
 
@@ -103,42 +108,54 @@ export default function NavbarComponent() {
             aria-label="Menu"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            onClick={() => isLoggedIn && setMenuOpen((v) => !v)}
-            disabled={!isLoggedIn}
-            className="flex flex-col gap-1 px-2 py-2 disabled:opacity-50"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="flex flex-col gap-1 px-2 py-2 cursor-pointer"
           >
             <span className="block h-0.5 w-6 bg-gray-800" />
             <span className="block h-0.5 w-6 bg-gray-800" />
             <span className="block h-0.5 w-6 bg-gray-800" />
           </button>
-
-          {menuOpen && isLoggedIn && (
+          
+          {menuOpen && (
             <div
               role="menu"
               className="absolute right-0 z-10 mt-2 w-56 rounded border border-gray-300 bg-white shadow-md"
             >
-              <div className="border-b border-gray-200 px-4 py-2">
-                {meLoading && <p className="text-xs text-gray-500">Loading…</p>}
-                {meError && <p className="text-xs text-red-600">{meError}</p>}
-                {me && (
-                  <>
-                    <p className="text-sm font-semibold text-gray-800">
-                      {me.username}
-                    </p>
-                    <p className="text-xs capitalize text-gray-500">
-                      {me.role}
-                    </p>
-                  </>
-                )}
-              </div>
+              {isLoggedIn ? (
+                <>
+                  <div className="border-b border-gray-200 px-4 py-2">
+                    {meLoading && <p className="text-xs text-gray-500">Loading…</p>}
+                    {meError && <p className="text-xs text-red-600">{meError}</p>}
+                    {me && (
+                      <>
+                        <p className="text-sm font-semibold text-gray-800">
+                          {me.username}
+                        </p>
+                        <p className="text-xs capitalize text-gray-500">{me.role}</p>
+                      </>
+                    )}
+                  </div>
 
-              <button
-                role="menuitem"
-                onClick={handleLogout}
-                className="w-full px-4 py-2 text-left text-sm text-gray-800 hover:bg-gray-100"
-              >
-                Logout
-              </button>
+                  <button
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="w-full px-4 py-2 text-left text-sm text-gray-800 hover:bg-gray-100"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    navigate("/login");
+                  }}
+                  className="w-full px-4 py-2 text-left text-sm text-gray-800 hover:bg-gray-100"
+                >
+                  Login
+                </button>
+              )}
             </div>
           )}
         </div>
