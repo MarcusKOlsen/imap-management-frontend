@@ -84,12 +84,16 @@ export default function NavbarComponent() {
       </NavLink>
 
       <nav className="flex items-center gap-3">
-        <NavLink to="/admin" className={navItemClass}>
-          ADMIN
-        </NavLink>
-        <NavLink to="/mytickets" className={navItemClass}>
-          MY TICKETS
-        </NavLink>
+        {isLoggedIn && (
+          <>
+            <NavLink to="/admin" className={navItemClass}>
+              ADMIN
+            </NavLink>
+            <NavLink to="/mytickets" className={navItemClass}>
+              MY TICKETS
+            </NavLink>
+          </>
+        )}
         <NavLink to="/support" className={navItemClass}>
           SUPPORT
         </NavLink>
