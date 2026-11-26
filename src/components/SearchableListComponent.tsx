@@ -34,14 +34,16 @@ export function SearchableListComponent<T>({
   return (
     <section className="rounded border border-gray-400 bg-gray-50 p-3">
       <h2 className="mb-2 text-center text-lg font-medium">{title}</h2>
-      
+
       <div className="mb-2 flex items-center gap-3">
         <input
           type="text"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder={`Search ${title.toLowerCase()}...`}
-          className={"w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-400"}
+          className={
+            "w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-400"
+          }
         />
         {headerRight}
       </div>

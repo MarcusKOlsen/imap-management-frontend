@@ -26,7 +26,8 @@ export const authStorage = {
   // Listen to login/logout
   subscribe: (cb: () => void): (() => void) => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === accessToken || e.key === refreshToken || e.key === null) cb();
+      if (e.key === accessToken || e.key === refreshToken || e.key === null)
+        cb();
     };
     const onLocal = () => cb();
 

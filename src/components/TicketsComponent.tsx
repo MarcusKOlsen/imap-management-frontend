@@ -22,7 +22,9 @@ export default function TicketsComponent() {
         }
       } catch (err) {
         if (!ignore) {
-          setError(err instanceof Error ? err.message : "Failed to load tickets.");
+          setError(
+            err instanceof Error ? err.message : "Failed to load tickets.",
+          );
         }
       } finally {
         if (!ignore) {
@@ -39,7 +41,7 @@ export default function TicketsComponent() {
   const displayIssues = shouldShowClosed
     ? issues
     : issues.filter(
-        (issue) => issue.status !== "resolved" && issue.status !== "rejected"
+        (issue) => issue.status !== "resolved" && issue.status !== "rejected",
       );
 
   return (

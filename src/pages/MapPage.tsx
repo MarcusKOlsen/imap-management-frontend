@@ -15,7 +15,6 @@ export default function MapPage() {
 
   return (
     <div className="flex flex-col md:flex-row h-full w-full bg-white">
-      
       {/* Mobile Tabs */}
       <div className="flex md:hidden border-b border-gray-300 bg-white shrink-0 z-10">
         <button
@@ -55,7 +54,6 @@ export default function MapPage() {
       >
         <MapComponent />
       </div>
-
     </div>
   );
 }

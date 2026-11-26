@@ -3,7 +3,6 @@ import { authStorage } from "../../api/authStorage";
 import { authService } from "../../api/services/authService";
 import type { LoginRequest, Me } from "../../api/types/auth";
 
-
 export default function LoginFields() {
   const [fieldData, setFieldData] = useState<LoginRequest>({
     username: "",

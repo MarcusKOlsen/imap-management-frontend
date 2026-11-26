@@ -7,7 +7,7 @@ import type { Me } from "../api/types/auth";
 export default function NavbarComponent() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  
+
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const desktopMenuRef = useRef<HTMLDivElement>(null);
 
@@ -88,7 +88,7 @@ export default function NavbarComponent() {
       ignore = true;
     };
   }, [shouldFetchMe]);
-  
+
   const desktopNavItemClass = ({ isActive }: { isActive: boolean }) =>
     `rounded px-4 py-1.5 text-sm ${
       isActive
@@ -98,7 +98,7 @@ export default function NavbarComponent() {
 
   const mobileMenuLinkClass =
     "block w-full px-4 py-3 text-left text-sm font-medium text-gray-800 hover:bg-gray-100";
-    
+
   const mobileMenuLinkActiveClass = ({ isActive }: { isActive: boolean }) =>
     `block w-full px-4 py-3 text-left text-sm font-medium ${
       isActive ? "text-[#F05B43] bg-gray-50" : "text-gray-800 hover:bg-gray-100"
@@ -120,7 +120,6 @@ export default function NavbarComponent() {
 
   return (
     <header className="relative border-b border-gray-500 px-4 py-3 md:px-6">
-      
       {/* Mobile */}
       <div className="md:hidden">
         {isLoggedIn ? (
@@ -128,9 +127,7 @@ export default function NavbarComponent() {
             <NavLink to="/" className="text-2xl text-gray-600">
               LOGO
             </NavLink>
-            <div ref={mobileMenuRef}>
-              {hamburgerIcon}
-            </div>
+            <div ref={mobileMenuRef}>{hamburgerIcon}</div>
           </div>
         ) : (
           <div className="flex items-center justify-between">
@@ -138,9 +135,7 @@ export default function NavbarComponent() {
             <NavLink to="/" className="text-2xl text-gray-600">
               LOGO
             </NavLink>
-            <div ref={mobileMenuRef}>
-              {hamburgerIcon}
-            </div>
+            <div ref={mobileMenuRef}>{hamburgerIcon}</div>
           </div>
         )}
 
@@ -152,44 +147,69 @@ export default function NavbarComponent() {
             {isLoggedIn ? (
               <>
                 <div className="border-b border-gray-200 px-4 py-3">
-                  {meLoading && <p className="text-xs text-gray-500">Loading…</p>}
+                  {meLoading && (
+                    <p className="text-xs text-gray-500">Loading…</p>
+                  )}
                   {meError && <p className="text-xs text-red-600">{meError}</p>}
                   {me && (
                     <>
-                      <p className="text-sm font-semibold text-gray-800">{me.username}</p>
-                      <p className="text-xs capitalize text-gray-500">{me.role}</p>
+                      <p className="text-sm font-semibold text-gray-800">
+                        {me.username}
+                      </p>
+                      <p className="text-xs capitalize text-gray-500">
+                        {me.role}
+                      </p>
                     </>
                   )}
                 </div>
-                <NavLink to="/" className={mobileMenuLinkActiveClass} onClick={() => setMenuOpen(false)}>
+                <NavLink
+                  to="/"
+                  className={mobileMenuLinkActiveClass}
+                  onClick={() => setMenuOpen(false)}
+                >
                   MAP
                 </NavLink>
-                <NavLink to="/mytickets" className={mobileMenuLinkActiveClass} onClick={() => setMenuOpen(false)}>
+                <NavLink
+                  to="/mytickets"
+                  className={mobileMenuLinkActiveClass}
+                  onClick={() => setMenuOpen(false)}
+                >
                   MY TICKETS
                 </NavLink>
-                <NavLink to="/admin" className={mobileMenuLinkActiveClass} onClick={() => setMenuOpen(false)}>
+                <NavLink
+                  to="/admin"
+                  className={mobileMenuLinkActiveClass}
+                  onClick={() => setMenuOpen(false)}
+                >
                   ADMIN
                 </NavLink>
-                <NavLink to="/support" className={mobileMenuLinkActiveClass} onClick={() => setMenuOpen(false)}>
+                <NavLink
+                  to="/support"
+                  className={mobileMenuLinkActiveClass}
+                  onClick={() => setMenuOpen(false)}
+                >
                   SUPPORT
                 </NavLink>
 
-
                 <div className="border-t border-gray-200 mt-1">
-                  <button onClick={handleLogout} className={`${mobileMenuLinkClass} text-red-600`}>
+                  <button
+                    onClick={handleLogout}
+                    className={`${mobileMenuLinkClass} text-red-600`}
+                  >
                     Logout
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <NavLink to="/support" className={mobileMenuLinkClass} onClick={() => setMenuOpen(false)}>
+                <NavLink
+                  to="/support"
+                  className={mobileMenuLinkClass}
+                  onClick={() => setMenuOpen(false)}
+                >
                   SUPPORT
                 </NavLink>
-                <button
-                  onClick={handleLogin}
-                  className={mobileMenuLinkClass}
-                >
+                <button onClick={handleLogin} className={mobileMenuLinkClass}>
                   LOGIN
                 </button>
               </>
@@ -230,17 +250,29 @@ export default function NavbarComponent() {
                 {isLoggedIn ? (
                   <>
                     <div className="border-b border-gray-200 px-4 py-2">
-                      {meLoading && <p className="text-xs text-gray-500">Loading…</p>}
-                      {meError && <p className="text-xs text-red-600">{meError}</p>}
+                      {meLoading && (
+                        <p className="text-xs text-gray-500">Loading…</p>
+                      )}
+                      {meError && (
+                        <p className="text-xs text-red-600">{meError}</p>
+                      )}
                       {me && (
                         <>
-                          <p className="text-sm font-semibold text-gray-800">{me.username}</p>
-                          <p className="text-xs capitalize text-gray-500">{me.role}</p>
+                          <p className="text-sm font-semibold text-gray-800">
+                            {me.username}
+                          </p>
+                          <p className="text-xs capitalize text-gray-500">
+                            {me.role}
+                          </p>
                         </>
                       )}
                     </div>
 
-                    <button role="menuitem" onClick={handleLogout} className={`${mobileMenuLinkClass} py-2`}>
+                    <button
+                      role="menuitem"
+                      onClick={handleLogout}
+                      className={`${mobileMenuLinkClass} py-2`}
+                    >
                       Logout
                     </button>
                   </>
