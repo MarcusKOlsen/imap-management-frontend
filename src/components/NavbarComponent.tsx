@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { authService } from "../api/services/authService";
+import type { Me } from "../api/types/auth";
 
 export default function NavbarComponent() {
   const navigate = useNavigate();
@@ -8,12 +9,18 @@ export default function NavbarComponent() {
   const [isLoggedIn, setIsLoggedIn] = useState(
     () => !!localStorage.getItem("accessToken")
   );
+  const [me, setMe] = useState<Me | null>(null);
+  const [meLoading, setMeLoading] = useState(false);
+  const [meError, setMeError] = useState<string | null>(null);
+
   const menuRef = useRef<HTMLDivElement>(null);
 
   const handleLogout = () => {
     authService.logout();
     setIsLoggedIn(false);
     setMenuOpen(false);
+    setMe(null);
+    setMeError(null);
     navigate("/", { replace: true });
   };
 
@@ -38,6 +45,30 @@ export default function NavbarComponent() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
+  // Load Me data in hamburger menu. I like writing hamburger in code comments
+  useEffect(() => {
+    if (!menuOpen || !isLoggedIn || me) return;
+
+    let ignore = false;
+    setMeLoading(true);
+    setMeError(null);
+
+    (async () => {
+      try {
+        const result = await authService.getMe();
+        if (!ignore) setMe(result);
+      } catch (err) {
+        if (!ignore) {
+          setMeError(err instanceof Error ? err.message : "Failed to load user.");
+        }
+      } finally {
+        if (!ignore) setMeLoading(false);
+      }
+    })();
+
+    return () => { ignore = true; };
+  }, [menuOpen, isLoggedIn, me]);
 
   const navItemClass = ({ isActive }: { isActive: boolean }) =>
     `rounded px-4 py-1.5 text-sm ${
@@ -68,20 +99,28 @@ export default function NavbarComponent() {
             aria-label="Menu"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-            className="flex flex-col gap-1 px-2 py-2"
+            onClick={() => isLoggedIn && setMenuOpen((v) => !v)}
+            disabled={!isLoggedIn}
+            className="flex flex-col gap-1 px-2 py-2 disabled:opacity-50"
           >
             <span className="block h-0.5 w-6 bg-gray-800" />
             <span className="block h-0.5 w-6 bg-gray-800" />
             <span className="block h-0.5 w-6 bg-gray-800" />
           </button>
 
-          {menuOpen && (
-            <div
-              role="menu"
-              className="absolute right-0 z-10 mt-2 w-40 rounded border border-gray-300 bg-white shadow-md"
-            >
-              { isLoggedIn && 
+          {menuOpen && isLoggedIn && (
+            <div role="menu" className="absolute right-0 z-10 mt-2 w-56 rounded border border-gray-300 bg-white shadow-md">
+              <div className="border-b border-gray-200 px-4 py-2">
+                {meLoading && <p className="text-xs text-gray-500">Loading…</p>}
+                {meError && <p className="text-xs text-red-600">{meError}</p>}
+                {me && (
+                  <>
+                    <p className="text-sm font-semibold text-gray-800">{me.username}</p>
+                    <p className="text-xs capitalize text-gray-500">{me.role}</p>
+                  </>
+                )}
+              </div>
+
               <button
                 role="menuitem"
                 onClick={handleLogout}
@@ -89,7 +128,6 @@ export default function NavbarComponent() {
               >
                 Logout
               </button>
-              }
             </div>
           )}
         </div>
