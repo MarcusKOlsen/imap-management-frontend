@@ -6,6 +6,8 @@ import { authService } from "../api/services/authService";
 import { roomService } from "../api/services/roomService";
 import { issueService } from "../api/services/issueService";
 
+import { SearchableListComponent } from "../components/SearchableListComponent";
+
 // Mobile nav tabs
 type Tab = "log" | "workers" | "rooms" | "superadmin";
 
@@ -240,159 +242,102 @@ export default function AdminPage() {
   const inputClass =
     "mt-1 w-full rounded border border-white/40 bg-white/10 px-2 py-1 text-xs text-white placeholder-white/60 focus:outline-none focus:ring-1 focus:ring-white";
 
-  const searchClass =
-    "mb-2 w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-400";
-
   const tabLabel = (t: Tab) => t.toUpperCase();
 
-  const matchesSearch = (query: string, text: string) =>
-    text.toLowerCase().includes(query.trim().toLowerCase());
-
-  const renderLog = () => {
-    const filteredLog = logList?.items.filter(
-      (e) =>
-        matchesSearch(logSearch, String(e.issue_id)) ||
-        matchesSearch(logSearch, e.kind) ||
-        matchesSearch(logSearch, e.actor?.username ?? "") ||
-        matchesSearch(logSearch, e.old_value ?? "") ||
-        matchesSearch(logSearch, e.new_value ?? ""),
-    );
-
-    return (
-      <section className="rounded border border-gray-400 bg-gray-50 p-3">
-        <h2 className="mb-2 text-center text-lg font-medium">LOG</h2>
-        <input
-          type="text"
-          value={logSearch}
-          onChange={(e) => setLogSearch(e.target.value)}
-          placeholder="Search logs…"
-          className={searchClass}
-        />
-        {loading && <p className="text-xs text-gray-500">Loading…</p>}
-        {error && <p className="text-xs text-red-600">{error}</p>}
-        {!loading && !error && logList && (
-          <ul className="space-y-1 text-xs text-gray-700">
-            {filteredLog!.map((e) => (
-              <li
-                key={e.id}
-                className="rounded bg-gray-600 px-2 py-1 text-white"
-              >
-                <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
-                <span className="ml-1">
-                  {e.actor?.username && (
-                    <>
-                      <span className="font-semibold">Worker:</span>{" "}
-                      {e.actor.username},{" "}
-                    </>
-                  )}
-                  <span className="font-semibold">{e.kind}</span>
-                  {e.old_value && e.new_value
-                    ? `: ${e.old_value} -> ${e.new_value}`
-                    : e.new_value
-                      ? `: ${e.new_value}`
-                      : e.old_value
-                        ? `: ${e.old_value}`
-                        : ""}
-                </span>
-              </li>
-            ))}
-            {filteredLog!.length === 0 && (
-              <li className="text-gray-500">
-                {logSearch ? "No events matched." : "No events."}
-              </li>
+  const logPanel = (
+    <SearchableListComponent
+      title="LOG"
+      items={logList?.items}
+      query={logSearch}
+      onQueryChange={setLogSearch}
+      loading={loading}
+      error={error}
+      emptyText="No events."
+      noMatchText="No events matched."
+      matches={(e, q) =>
+        String(e.issue_id).toLowerCase().includes(q) ||
+        e.kind.toLowerCase().includes(q) ||
+        (e.actor?.username ?? "").toLowerCase().includes(q) ||
+        (e.old_value ?? "").toLowerCase().includes(q) ||
+        (e.new_value ?? "").toLowerCase().includes(q)
+      }
+      renderItem={(e) => (
+        <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white">
+          <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
+          <span className="ml-1">
+            {e.actor?.username && (
+              <>
+                <span className="font-semibold">Worker:</span>{" "}
+                {e.actor.username},{" "}
+              </>
             )}
-          </ul>
-        )}
+            <span className="font-semibold">{e.kind}</span>
+            {e.old_value && e.new_value
+              ? `: ${e.old_value} -> ${e.new_value}`
+              : e.new_value
+                ? `: ${e.new_value}`
+                : e.old_value
+                  ? `: ${e.old_value}`
+                  : ""}
+          </span>
+        </li>
+      )}
+      footer={
         <div className="mt-2 flex justify-center">
           <button
             onClick={refreshLog}
             disabled={logRefreshing}
             className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-50"
           >
-            {logRefreshing ? "Refreshing…" : "Refresh"}
+            {logRefreshing ? "Refreshing..." : "Refresh"}
           </button>
         </div>
-      </section>
-    );
-  };
+      }
+    />
+  );
 
-  const renderWorkers = () => {
-    const filteredWorkers = workerList?.filter(
-      (w) =>
-        matchesSearch(workerSearch, w.username) ||
-        matchesSearch(workerSearch, w.role),
-    );
+  const workersPanel = (
+    <SearchableListComponent
+      title="WORKERS"
+      items={workerList ?? undefined}
+      query={workerSearch}
+      onQueryChange={setWorkerSearch}
+      loading={loading}
+      error={error}
+      emptyText="No workers."
+      noMatchText="No matched workers."
+      matches={(w, q) =>
+        w.username.toLowerCase().includes(q) || w.role.toLowerCase().includes(q)
+      }
+      renderItem={(w) => (
+        <li key={w.id} className="rounded bg-gray-600 px-2 py-1 text-white">
+          {w.username} - {w.role}
+        </li>
+      )}
+    />
+  );
 
-    return (
-      <section className="rounded border border-gray-400 bg-gray-50 p-3">
-        <h2 className="mb-2 text-center text-lg font-medium">WORKERS</h2>
-        <input
-          type="text"
-          value={workerSearch}
-          onChange={(e) => setWorkerSearch(e.target.value)}
-          placeholder="Search workers…"
-          className={searchClass}
-        />
-        {loading && <p className="text-xs text-gray-500">Loading…</p>}
-        {error && <p className="text-xs text-red-600">{error}</p>}
-        {!loading && !error && workerList && (
-          <ul className="space-y-1 text-xs text-gray-700">
-            {filteredWorkers!.map((w) => (
-              <li
-                key={w.id}
-                className="rounded bg-gray-600 px-2 py-1 text-white"
-              >
-                {w.username} - {w.role}
-              </li>
-            ))}
-            {filteredWorkers!.length === 0 && (
-              <li className="text-gray-500">
-                {workerSearch ? "No workers match." : "No workers."}
-              </li>
-            )}
-          </ul>
-        )}
-      </section>
-    );
-  };
-
-  const renderRooms = () => {
-    const filteredRooms = roomList?.items.filter(
-      (r) =>
-        matchesSearch(roomSearch, r.code) ||
-        matchesSearch(roomSearch, r.name ?? ""),
-    );
-
-    return (
-      <section className="rounded border border-gray-400 bg-gray-50 p-3">
-        <h2 className="mb-2 text-center text-lg font-medium">ROOMS</h2>
-        <input
-          type="text"
-          value={roomSearch}
-          onChange={(e) => setRoomSearch(e.target.value)}
-          placeholder="Search rooms…"
-          className={searchClass}
-        />
-        {loading && <p className="text-xs text-gray-500">Loading…</p>}
-        {error && <p className="text-xs text-red-600">{error}</p>}
-        {!loading && !error && roomList && (
-          <ul className="space-y-1 text-xs text-gray-700">
-            {filteredRooms!.map((r) => (
-              <li
-                key={r.id}
-                className="rounded bg-gray-600 px-2 py-1 text-white"
-              >
-                <span className="font-semibold">{r.code}</span>
-                {r.name ? <span className="ml-1">- {r.name}</span> : null}
-              </li>
-            ))}
-            {filteredRooms!.length === 0 && (
-              <li className="text-gray-500">
-                {roomSearch ? "No rooms matched." : "No rooms."}
-              </li>
-            )}
-          </ul>
-        )}
+  const roomsPanel = (
+    <SearchableListComponent
+      title="ROOMS"
+      items={roomList?.items}
+      query={roomSearch}
+      onQueryChange={setRoomSearch}
+      loading={loading}
+      error={error}
+      emptyText="No rooms."
+      noMatchText="No rooms matched."
+      matches={(r, q) =>
+        r.code.toLowerCase().includes(q) ||
+        (r.name ?? "").toLowerCase().includes(q)
+      }
+      renderItem={(r) => (
+        <li key={r.id} className="rounded bg-gray-600 px-2 py-1 text-white">
+          <span className="font-semibold">{r.code}</span>
+          {r.name ? <span className="ml-1">- {r.name}</span> : null}
+        </li>
+      )}
+      footer={
         <div className="mt-2 flex flex-col items-center gap-2">
           <select
             value={qrRoomId}
@@ -437,9 +382,9 @@ export default function AdminPage() {
             </div>
           )}
         </div>
-      </section>
-    );
-  };
+      }
+    />
+  );
 
   const renderSuperadmin = () => {
     const editableUsers =
@@ -504,7 +449,7 @@ export default function AdminPage() {
             }
             className="mt-1 w-full rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
           >
-            {creatingRoom ? "Creating…" : "Create room"}
+            {creatingRoom ? "Creating..." : "Create room"}
           </button>
 
           {createRoomError && (
@@ -548,7 +493,7 @@ export default function AdminPage() {
               disabled={roleUpdating || !roleUserId || isAdminSelected}
               className="mt-1 flex-1 rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
             >
-              {roleUpdating ? "Updating…" : "Grant admin"}
+              {roleUpdating ? "Granting..." : "Grant admin"}
             </button>
             <button
               type="button"
@@ -556,7 +501,7 @@ export default function AdminPage() {
               disabled={roleUpdating || !roleUserId || !isAdminSelected}
               className="mt-1 flex-1 rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
             >
-              {roleUpdating ? "Updating…" : "Ungrant admin"}
+              {roleUpdating ? "Ungranting..." : "Ungrant admin"}
             </button>
           </div>
 
@@ -650,9 +595,9 @@ export default function AdminPage() {
           </nav>
 
           <div>
-            {activeTab === "log" && renderLog()}
-            {activeTab === "workers" && renderWorkers()}
-            {activeTab === "rooms" && renderRooms()}
+            {activeTab === "log" && logPanel}
+            {activeTab === "workers" && workersPanel}
+            {activeTab === "rooms" && roomsPanel}
             {activeTab === "superadmin" && isSuperadmin && renderSuperadmin()}
           </div>
         </div>
@@ -665,9 +610,9 @@ export default function AdminPage() {
               : "grid-cols-[1fr_1fr_1fr]"
           }`}
         >
-          {renderLog()}
-          {renderWorkers()}
-          {renderRooms()}
+          {logPanel}
+          {workersPanel}
+          {roomsPanel}
           {isSuperadmin && renderSuperadmin()}
         </div>
       </main>
