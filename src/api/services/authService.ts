@@ -6,6 +6,8 @@ import type {
   TokenPair,
   AccessToken,
   Me,
+  ChangeRoleRequest,
+  CreateWorkerRequest,
 } from "../types/auth";
 
 export const authService = {
@@ -15,6 +17,11 @@ export const authService = {
       method: "POST",
       body: JSON.stringify(creds),
     });
+  },
+
+  logout(): void {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
   },
 
   // Refresh service
@@ -29,6 +36,26 @@ export const authService = {
   getMe: async (): Promise<Me> => {
     return apiRequest<Me>(ENDPOINTS.auth.me, {
       method: "GET",
+    });
+  },
+
+  listUsers: async (): Promise<Me[]> => {
+    return apiRequest<Me[]>(ENDPOINTS.staff.listUsers, {
+      method: "GET",
+    });
+  },
+
+  createWorker: async (creds: CreateWorkerRequest): Promise<Me> => {
+    return apiRequest<Me>(ENDPOINTS.staff.createWorker, {
+      method: "POST",
+      body: JSON.stringify(creds),
+    });
+  },
+
+  changeRole: async (id: number, role: ChangeRoleRequest): Promise<Me> => {
+    return apiRequest<Me>(ENDPOINTS.staff.changeRole(id), {
+      method: "PATCH",
+      body: JSON.stringify(role),
     });
   },
 };

@@ -7,6 +7,8 @@ export const ENDPOINTS = {
 
   staff: {
     listUsers: "/staff/users",
+    createWorker: "/staff/users",
+    changeRole: (id: number) => `/staff/users/${id}`,
   },
 
   rooms: {
@@ -42,6 +44,7 @@ export const ENDPOINTS = {
       claim: (id: number) => `/issues/${id}/claim`,
       getPhoto: (issueId: number, photoId: number) =>
         `/issues/${issueId}/photos/${photoId}`,
+      getEvents: "/events",
     },
   },
 } as const;
