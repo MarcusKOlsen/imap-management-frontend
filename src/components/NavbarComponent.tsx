@@ -19,11 +19,14 @@ export default function NavbarComponent() {
   const [me, setMe] = useState<Me | null>(null);
   const [meError, setMeError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Login state change handling
+  const [prevIsLoggedIn, setPrevIsLoggedIn] = useState(isLoggedIn);
+  if (isLoggedIn !== prevIsLoggedIn) {
+    setPrevIsLoggedIn(isLoggedIn);
     setMe(null);
     setMeError(null);
     setMenuOpen(false);
-  }, [isLoggedIn]);
+  }
 
   const shouldFetchMe = menuOpen && isLoggedIn && !me && !meError;
   const meLoading = shouldFetchMe;
