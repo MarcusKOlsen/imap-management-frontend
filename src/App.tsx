@@ -27,6 +27,7 @@ export default function App() {
         <Route element={<LayoutComponent />}>
           {/* Public */}
           <Route path="/" element={<MapPage />} />
+          <Route path="/support" element={<SupportPage />}/>
 
           {/* Staff */}
           <Route
@@ -54,15 +55,7 @@ export default function App() {
               </ProtectedRouteComponent>
             }
           />
-          <Route
-            path="/support"
-            element={
-              <ProtectedRouteComponent>
-                {" "}
-                <SupportPage />{" "}
-              </ProtectedRouteComponent>
-            }
-          />
+
         </Route>
       </Routes>
     </BrowserRouter>
