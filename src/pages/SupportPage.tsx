@@ -1,3 +1,3 @@
-export default function MyTicketsPage() {
+export default function SupportPage () {
   return <>TEMP</>;
 }
