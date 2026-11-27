@@ -138,6 +138,7 @@ export interface PagedIssueOut {
 }
 
 export interface MapIssueOut {
+  subject: string;
   category: IssueCategory;
   status: IssueStatus;
   room: RoomOut;
