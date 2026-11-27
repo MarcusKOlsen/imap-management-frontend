@@ -32,7 +32,7 @@ export default function App() {
           <Route
             path="/admin"
             element={
-              <ProtectedRouteComponent>
+              <ProtectedRouteComponent allowedRoles={["admin", "superadmin"]}>
                 <AdminPage />
               </ProtectedRouteComponent>
             }
