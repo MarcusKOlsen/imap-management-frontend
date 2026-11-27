@@ -14,13 +14,13 @@ import TicketPage from "./pages/TicketPage";
 import "./App.css";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
-export default function App() {
+function PageRoutes() {
   const location = useLocation();
   const state = location.state as { background?: Location } | null;
   const background = state?.background?.pathname === "/" ? state.background : undefined;
-
+  
   return (
-    <BrowserRouter>
+    <>
       <Routes location={background || location}>
         {/* No navbar */}
           {/* Public */}
@@ -83,6 +83,16 @@ export default function App() {
           />
         </Routes>
       )}
+    </>
+  )
+}
+
+export default function App() {
+
+
+  return (
+    <BrowserRouter>
+      <PageRoutes />
     </BrowserRouter>
   );
 }
