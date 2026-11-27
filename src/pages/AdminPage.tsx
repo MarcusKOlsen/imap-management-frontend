@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import type { StaffRole, Me } from "../api/types/auth";
 import type { PagedStaffRoomOut } from "../api/types/room";
 import type { PagedLogEventOut } from "../api/types/issue";
@@ -12,6 +14,8 @@ import { SearchableListComponent } from "../components/SearchableListComponent";
 type Tab = "log" | "workers" | "rooms" | "superadmin";
 
 export default function AdminPage() {
+  const navigate = useNavigate();
+
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -262,7 +266,7 @@ export default function AdminPage() {
         (e.new_value ?? "").toLowerCase().includes(q)
       }
       renderItem={(e) => (
-        <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white">
+        <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white cursor-pointer" onClick={() => navigate(`/issue/${e.issue_id}`)}>
           <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
           <span className="ml-1">
             {e.actor?.username && (

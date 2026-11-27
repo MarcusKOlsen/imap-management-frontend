@@ -46,12 +46,15 @@ export default function TicketPage(){
             <h2 className="text-lg font-semibold uppercase tracking-wide">
             {issue ? `Issue ${issue.id}: ${issue.subject}` : `Issue #${id}`}
             </h2>
-            <button
-                onClick={close}
-                className="border border-black px-3 py-1 text-sm hover:bg-gray-100"
-            >
-            Close
-            </button>
+            {isForeground && (
+                <button
+                    onClick={close}
+                    className="border border-black px-3 py-1 text-sm hover:bg-gray-100"
+                >
+                Close
+                </button>
+            )}
+            
         </div>
         <div className="p-4">
             {isLoading && <p className="text-sm text-gray-500">Loading...</p>}
