@@ -1,9 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState} from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+
 import type { IssueOut } from "../api/types/issue";
 import { issueService } from "../api/services/issueService";
 import { SearchableListComponent } from "./SearchableListComponent";
 
 export default function TicketsComponent() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [issues, setIssues] = useState<IssueOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -92,6 +97,11 @@ export default function TicketsComponent() {
             <li
               key={issue.id}
               className="border border-black bg-white p-3 mb-2 hover:bg-gray-50 cursor-pointer transition-colors"
+              onClick={() => 
+                navigate(`/issue/${issue.id}`, {
+                  state: location.pathname === "/" ? {background: location} : undefined,
+                })
+              }
             >
               <div className="flex justify-between items-baseline border-b border-gray-400 pb-1 mb-2">
                 <span className="font-semibold text-gray-900 tracking-wide uppercase truncate mr-2">

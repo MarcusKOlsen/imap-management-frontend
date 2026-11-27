@@ -9,18 +9,24 @@ import AdminPage from "./pages/AdminPage";
 import SupportPage from "./pages/SupportPage";
 import MyTicketsPage from "./pages/MyTicketsPage";
 import MapPage from "./pages/MapPage";
+import TicketPage from "./pages/TicketPage";
 
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 export default function App() {
+  const location = useLocation();
+  const state = location.state as { background?: Location } | null;
+  const background = state?.background?.pathname === "/" ? state.background : undefined;
+
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Public with no navbar */}
-        <Route path="/report/:token?" element={<ReportPage />} />
-        <Route path="/track/:token" element={<TrackerPage />} />
-        <Route path="/login" element={<LoginPage />} />
+      <Routes location={background || location}>
+        {/* No navbar */}
+          {/* Public */}
+          <Route path="/report/:token?" element={<ReportPage />} />
+          <Route path="/track/:token" element={<TrackerPage />} />
+          <Route path="/login" element={<LoginPage />} />
 
         {/* Navbar */}
         <Route element={<LayoutComponent />}>
@@ -49,13 +55,34 @@ export default function App() {
             path="/mytickets"
             element={
               <ProtectedRouteComponent>
-                {" "}
-                <MyTicketsPage />{" "}
+                <MyTicketsPage />
+              </ProtectedRouteComponent>
+            }
+          />
+
+          <Route
+            path="/issue/:id"
+            element={
+              <ProtectedRouteComponent>
+                <TicketPage />
               </ProtectedRouteComponent>
             }
           />
         </Route>
       </Routes>
+
+      {background && (
+        <Routes>
+          <Route
+            path="/issue/:id"
+            element={
+              <ProtectedRouteComponent>
+                <TicketPage />
+              </ProtectedRouteComponent>
+            }
+          />
+        </Routes>
+      )}
     </BrowserRouter>
   );
 }
