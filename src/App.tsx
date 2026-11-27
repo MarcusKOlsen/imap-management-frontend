@@ -1,4 +1,3 @@
-import MapComponent from "./components/MapComponent";
 import TestPageComponent from "./components/Testing/TestPageComponent";
 import ProtectedRouteComponent from "./components/ProtectedRouteComponent";
 import LayoutComponent from "./components/LayoutComponent";
@@ -9,6 +8,7 @@ import TrackerPage from "./pages/TrackerPage";
 import AdminPage from "./pages/AdminPage";
 import SupportPage from "./pages/SupportPage";
 import MyTicketsPage from "./pages/MyTicketsPage";
+import MapPage from "./pages/MapPage";
 
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -25,13 +25,14 @@ export default function App() {
         {/* Navbar */}
         <Route element={<LayoutComponent />}>
           {/* Public */}
-          <Route path="/" element={<MapComponent />} />
+          <Route path="/" element={<MapPage />} />
+          <Route path="/support" element={<SupportPage />} />
 
           {/* Staff */}
           <Route
             path="/admin"
             element={
-              <ProtectedRouteComponent>
+              <ProtectedRouteComponent allowedRoles={["admin", "superadmin"]}>
                 <AdminPage />
               </ProtectedRouteComponent>
             }
@@ -50,15 +51,6 @@ export default function App() {
               <ProtectedRouteComponent>
                 {" "}
                 <MyTicketsPage />{" "}
-              </ProtectedRouteComponent>
-            }
-          />
-          <Route
-            path="/support"
-            element={
-              <ProtectedRouteComponent>
-                {" "}
-                <SupportPage />{" "}
               </ProtectedRouteComponent>
             }
           />

@@ -1,4 +1,5 @@
 import apiRequest from "../client";
+import { authStorage } from "../authStorage";
 import { ENDPOINTS } from "../endpoints";
 import type {
   LoginRequest,
@@ -20,8 +21,7 @@ export const authService = {
   },
 
   logout(): void {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
+    authStorage.clear();
   },
 
   // Refresh service

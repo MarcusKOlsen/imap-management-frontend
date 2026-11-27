@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { authService } from "../api/services/authService";
 import type { LoginRequest } from "../api/types/auth";
+import { authStorage } from "../api/authStorage";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -31,8 +32,7 @@ export default function LoginPage() {
     try {
       const tokenPair = await authService.login(fieldData);
 
-      localStorage.setItem("accessToken", tokenPair.access);
-      localStorage.setItem("refreshToken", tokenPair.refresh);
+      authStorage.set(tokenPair.access, tokenPair.refresh);
 
       navigate(from, { replace: true });
     } catch (err: unknown) {

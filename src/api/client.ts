@@ -1,3 +1,5 @@
+import { authStorage } from "./authStorage";
+
 const BASE_URL = import.meta.env.VITE_API_URL;
 
 type ApiRequestParams = RequestInit & {
@@ -13,7 +15,7 @@ async function apiRequest<T>(
 
   const url = new URL(`${BASE_URL}${endpoint}`);
 
-  const token = localStorage.getItem("accessToken");
+  const token = authStorage.get();
 
   // Append query to endpoint
   if (query) {

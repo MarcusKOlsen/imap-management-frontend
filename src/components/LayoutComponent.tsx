@@ -1,12 +1,13 @@
-// src/components/Layout.tsx
 import { Outlet } from "react-router-dom";
 import NavbarComponent from "./NavbarComponent";
 
-export default function Layout() {
+export default function LayoutComponent() {
   return (
-    <div className="min-h-screen bg-white text-gray-800">
+    <div className="flex h-screen flex-col bg-white text-gray-800">
       <NavbarComponent />
-      <Outlet />
+      <main className="flex-1 min-h-0 overflow-hidden relative">
+        <Outlet />
+      </main>
     </div>
   );
 }
