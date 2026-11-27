@@ -266,7 +266,11 @@ export default function AdminPage() {
         (e.new_value ?? "").toLowerCase().includes(q)
       }
       renderItem={(e) => (
-        <li key={e.id} className="rounded bg-gray-600 px-2 py-1 text-white cursor-pointer" onClick={() => navigate(`/issue/${e.issue_id}`)}>
+        <li
+          key={e.id}
+          className="rounded bg-gray-600 px-2 py-1 text-white cursor-pointer"
+          onClick={() => navigate(`/issue/${e.issue_id}`)}
+        >
           <span className="font-semibold">Issue #{e.issue_id}</span>{" "}
           <span className="ml-1">
             {e.actor?.username && (

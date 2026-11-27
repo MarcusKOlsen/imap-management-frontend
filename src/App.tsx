@@ -17,16 +17,17 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 function PageRoutes() {
   const location = useLocation();
   const state = location.state as { background?: Location } | null;
-  const background = state?.background?.pathname === "/" ? state.background : undefined;
-  
+  const background =
+    state?.background?.pathname === "/" ? state.background : undefined;
+
   return (
     <>
       <Routes location={background || location}>
         {/* No navbar */}
-          {/* Public */}
-          <Route path="/report/:token?" element={<ReportPage />} />
-          <Route path="/track/:token" element={<TrackerPage />} />
-          <Route path="/login" element={<LoginPage />} />
+        {/* Public */}
+        <Route path="/report/:token?" element={<ReportPage />} />
+        <Route path="/track/:token" element={<TrackerPage />} />
+        <Route path="/login" element={<LoginPage />} />
 
         {/* Navbar */}
         <Route element={<LayoutComponent />}>
@@ -84,12 +85,10 @@ function PageRoutes() {
         </Routes>
       )}
     </>
-  )
+  );
 }
 
 export default function App() {
-
-
   return (
     <BrowserRouter>
       <PageRoutes />

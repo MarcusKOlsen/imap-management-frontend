@@ -1,4 +1,4 @@
-import { useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import type { IssueOut } from "../api/types/issue";
@@ -97,9 +97,12 @@ export default function TicketsComponent() {
             <li
               key={issue.id}
               className="border border-black bg-white p-3 mb-2 hover:bg-gray-50 cursor-pointer transition-colors"
-              onClick={() => 
+              onClick={() =>
                 navigate(`/issue/${issue.id}`, {
-                  state: location.pathname === "/" ? {background: location} : undefined,
+                  state:
+                    location.pathname === "/"
+                      ? { background: location }
+                      : undefined,
                 })
               }
             >
