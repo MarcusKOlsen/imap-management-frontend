@@ -30,7 +30,7 @@ export default function TicketPage() {
   const isForeground = state?.background?.pathname === "/";
 
   const [isMobile, setIsMobile] = useState(
-    typeof window !== "undefined" ? window.innerWidth < 768 : false
+    typeof window !== "undefined" ? window.innerWidth < 768 : false,
   );
 
   useEffect(() => {
@@ -73,7 +73,10 @@ export default function TicketPage() {
     if (!me) return;
     const role = me.role;
     if (role === "admin" || role === "superadmin") {
-      authService.listUsers().then(setWorkers).catch(() => {});
+      authService
+        .listUsers()
+        .then(setWorkers)
+        .catch(() => {});
     }
   }, [me]);
 
@@ -90,7 +93,7 @@ export default function TicketPage() {
           } catch {
             return null;
           }
-        })
+        }),
       );
 
       if (cancelled) return;
@@ -185,8 +188,12 @@ export default function TicketPage() {
   const sidebarControls = (
     <>
       <div className="p-4 border-b border-gray-300 text-center">
-        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Assigned</p>
-        <p className="font-medium text-gray-800 mb-2">{issue?.assignee?.username || "Unassigned"}</p>
+        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
+          Assigned
+        </p>
+        <p className="font-medium text-gray-800 mb-2">
+          {issue?.assignee?.username || "Unassigned"}
+        </p>
         {isAdmin && (
           <select
             value={issue?.assignee?.id || ""}
@@ -205,7 +212,9 @@ export default function TicketPage() {
       </div>
 
       <div className="p-4 border-b border-gray-300 text-center">
-        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Status</p>
+        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
+          Status
+        </p>
         <p className="text-sm text-gray-800 mb-2">{issue?.status || ""}</p>
         {canChangeStatus ? (
           <select
@@ -227,7 +236,9 @@ export default function TicketPage() {
       </div>
 
       <div className="p-4 flex-1">
-        <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">Internal Notes</p>
+        <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">
+          Internal Notes
+        </p>
         <div className="space-y-2">
           <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-2 px-4 rounded w-full text-left truncate">
             Note
@@ -282,7 +293,9 @@ export default function TicketPage() {
 
                 {issue.photos.length > 0 ? (
                   <div className="space-y-2">
-                    <p className="text-sm font-semibold text-gray-600">Attached Images:</p>
+                    <p className="text-sm font-semibold text-gray-600">
+                      Attached Images:
+                    </p>
                     <div className="flex gap-4 overflow-x-auto pb-2">
                       {issue.photos.map((photo) => (
                         <img
@@ -303,7 +316,9 @@ export default function TicketPage() {
 
           <div className="border-t border-gray-400 h-48 flex flex-col shrink-0">
             <div className="flex gap-2 p-2 bg-gray-50 border-b border-gray-200">
-              <span className="text-xs font-semibold text-gray-700 px-3 py-1">Log</span>
+              <span className="text-xs font-semibold text-gray-700 px-3 py-1">
+                Log
+              </span>
             </div>
             <div className="flex-1 p-3 overflow-y-auto bg-gray-50 text-sm text-gray-600" />
           </div>
