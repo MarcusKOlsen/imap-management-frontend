@@ -126,9 +126,6 @@ export default function TicketDetailsPage() {
   const canChangeStatus = isAdmin || isAssignee;
   const notes = issue?.events?.filter((e) => e.kind === "note") ?? [];
 
-
-
-
   const handleReassign = async (assigneeId: string) => {
     if (!issue || !assigneeId) return;
     setIsReassigning(true);
@@ -193,116 +190,117 @@ export default function TicketDetailsPage() {
     setStatusError(null);
   };
 
+  const handleAddNote = async () => {
+    if (!issue || !noteText.trim()) return;
+    setIsAddingNote(true);
+    setNoteError(null);
+    try {
+      await issueService.addNote(issue.id, { note: noteText.trim() });
+      const updated = await issueService.getIssue(issue.id);
+      setIssue(updated);
+      setNoteText("");
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : "Failed to add note");
+    } finally {
+      setIsAddingNote(false);
+    }
+  };
 
-const handleAddNote = async () => {
-  if (!issue || !noteText.trim()) return;
-  setIsAddingNote(true);
-  setNoteError(null);
-  try {
-    await issueService.addNote(issue.id, { note: noteText.trim() });
-    const updated = await issueService.getIssue(issue.id);
-    setIssue(updated);
-    setNoteText("");
-  } catch (err) {
-    setNoteError(err instanceof Error ? err.message : "Failed to add note");
-  } finally {
-    setIsAddingNote(false);
-  }
-};
+  const sidebarControls = (
+    <>
+      <div className="p-4 border-b border-gray-300 text-center">
+        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
+          Assigned
+        </p>
+        <p className="font-medium text-gray-800 mb-2">
+          {issue?.assignee?.username || "Unassigned"}
+        </p>
+        {isAdmin && (
+          <select
+            value={issue?.assignee?.id || ""}
+            onChange={(e) => handleReassign(e.target.value)}
+            disabled={isReassigning}
+            className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+          >
+            <option value="">Unassigned</option>
+            {workers.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.username}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
 
-const sidebarControls = (
-  <>
-    <div className="p-4 border-b border-gray-300 text-center">
-      <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
-        Assigned
-      </p>
-      <p className="font-medium text-gray-800 mb-2">
-        {issue?.assignee?.username || "Unassigned"}
-      </p>
-      {isAdmin && (
-        <select
-          value={issue?.assignee?.id || ""}
-          onChange={(e) => handleReassign(e.target.value)}
-          disabled={isReassigning}
-          className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+      <div className="p-4 border-b border-gray-300 text-center">
+        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
+          Status
+        </p>
+        <p className="text-sm text-gray-800 mb-2">{issue?.status || ""}</p>
+        {canChangeStatus ? (
+          <select
+            value={issue?.status || ""}
+            onChange={(e) => handleStatusChange(e.target.value)}
+            disabled={isChangingStatus}
+            className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+          >
+            <option value="open">Open</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        ) : (
+          <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
+            Change
+          </button>
+        )}
+      </div>
+
+      <div className="p-4 flex-1 md:overflow-y-auto">
+        <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">
+          Internal Notes
+        </p>
+
+        {notes.length === 0 ? (
+          <p className="text-xs text-gray-500 text-center mb-3">
+            No notes yet.
+          </p>
+        ) : (
+          <ul className="list-disc list-outside pl-5 space-y-2 mb-3">
+            {notes.map((n) => (
+              <li key={n.id} className="text-xs text-gray-800 leading-relaxed">
+                <div className="whitespace-pre-wrap break-words">{n.note}</div>
+                <div className="text-[10px] text-gray-500">
+                  {n.actor?.username ?? "Unknown"} ·{" "}
+                  {new Date(n.created_at).toLocaleString()}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <textarea
+          className="w-full rounded border border-gray-400 px-2 py-1 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-400"
+          rows={3}
+          value={noteText}
+          onChange={(e) => {
+            setNoteText(e.target.value);
+            setNoteError(null);
+          }}
+          placeholder="Add a note..."
+        />
+        {noteError && <p className="text-xs text-red-600 mt-1">{noteError}</p>}
+        <button
+          type="button"
+          onClick={handleAddNote}
+          disabled={isAddingNote || !noteText.trim()}
+          className="mt-2 bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full disabled:opacity-50"
         >
-          <option value="">Unassigned</option>
-          {workers.map((w) => (
-            <option key={w.id} value={w.id}>
-              {w.username}
-            </option>
-          ))}
-        </select>
-      )}
-    </div>
-
-    <div className="p-4 border-b border-gray-300 text-center">
-      <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
-        Status
-      </p>
-      <p className="text-sm text-gray-800 mb-2">{issue?.status || ""}</p>
-      {canChangeStatus ? (
-        <select
-          value={issue?.status || ""}
-          onChange={(e) => handleStatusChange(e.target.value)}
-          disabled={isChangingStatus}
-          className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
-        >
-          <option value="open">Open</option>
-          <option value="in_progress">In Progress</option>
-          <option value="resolved">Resolved</option>
-          <option value="rejected">Rejected</option>
-        </select>
-      ) : (
-        <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
-          Change
+          {isAddingNote ? "Saving..." : "Add note"}
         </button>
-      )}
-    </div>
-
-    <div className="p-4 flex-1 md:overflow-y-auto">
-      <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">
-        Internal Notes
-      </p>
-
-      {notes.length === 0 ? (
-        <p className="text-xs text-gray-500 text-center mb-3">No notes yet.</p>
-      ) : (
-        <ul className="list-disc list-outside pl-5 space-y-2 mb-3">
-          {notes.map((n) => (
-            <li key={n.id} className="text-xs text-gray-800 leading-relaxed">
-              <div className="whitespace-pre-wrap break-words">{n.note}</div>
-              <div className="text-[10px] text-gray-500">
-                {n.actor?.username ?? "Unknown"} ·{" "}
-                {new Date(n.created_at).toLocaleString()}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <textarea
-        className="w-full rounded border border-gray-400 px-2 py-1 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-400"
-        rows={3}
-        value={noteText}
-        onChange={(e) => {
-          setNoteText(e.target.value);
-          setNoteError(null);
-        }}
-        placeholder="Add a note..."
-      />
-      {noteError && <p className="text-xs text-red-600 mt-1">{noteError}</p>}
-      <button
-        type="button"
-        onClick={handleAddNote}
-        disabled={isAddingNote || !noteText.trim()}
-        className="mt-2 bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full disabled:opacity-50"
-      >
-        {isAddingNote ? "Saving..." : "Add note"}
-      </button>
-    </div>
-  </>
-);
+      </div>
+    </>
+  );
 
   const layout = (
     <div className="flex flex-col bg-white h-full">

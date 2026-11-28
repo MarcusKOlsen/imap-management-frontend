@@ -53,26 +53,26 @@ export function IssueLogComponent({ issueId }: IssueLogComponentProps) {
 
   const events = (logList?.items ?? []).filter((e) => e.issue_id === issueId);
 
-    const formatEvent = (e: PagedLogEventOut["items"][number]) => {
-        const parts: string[] = [];
+  const formatEvent = (e: PagedLogEventOut["items"][number]) => {
+    const parts: string[] = [];
 
-        if (e.actor?.username) {
-            parts.push(e.actor.username);
-        }
+    if (e.actor?.username) {
+      parts.push(e.actor.username);
+    }
 
-        parts.push(e.kind);
+    parts.push(e.kind);
 
-        if (e.old_value && e.new_value) {
-            parts.push(`${e.old_value} -> ${e.new_value}`);
-        } else if (e.new_value) {
-            parts.push(e.new_value);
-        } else if (e.old_value) {
-            parts.push(e.old_value);
-        }
+    if (e.old_value && e.new_value) {
+      parts.push(`${e.old_value} -> ${e.new_value}`);
+    } else if (e.new_value) {
+      parts.push(e.new_value);
+    } else if (e.old_value) {
+      parts.push(e.old_value);
+    }
 
-        const base = parts.join(": ");
-        return e.note ? `${base} - ${e.note}` : base;
-    };
+    const base = parts.join(": ");
+    return e.note ? `${base} - ${e.note}` : base;
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -91,8 +91,10 @@ export function IssueLogComponent({ issueId }: IssueLogComponentProps) {
         {loading && <p className="text-xs text-gray-500">Loading log...</p>}
         {error && <p className="text-xs text-red-600">{error}</p>}
 
-        {!loading && !error && logList && (
-          events.length === 0 ? (
+        {!loading &&
+          !error &&
+          logList &&
+          (events.length === 0 ? (
             <p className="text-xs text-gray-500">No events.</p>
           ) : (
             <ul className="list-disc list-inside space-y-1">
@@ -105,8 +107,7 @@ export function IssueLogComponent({ issueId }: IssueLogComponentProps) {
                 </li>
               ))}
             </ul>
-          )
-        )}
+          ))}
       </div>
     </div>
   );
