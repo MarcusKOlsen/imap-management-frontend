@@ -41,7 +41,7 @@ export default function TicketPage() {
   const isModal = isForeground && !isMobile;
 
   const close = () => {
-    if (isModal) navigate("/");
+    navigate(-1);
   };
 
   useEffect(() => {
@@ -183,16 +183,71 @@ export default function TicketPage() {
     setStatusError(null);
   };
 
+  const sidebarControls = (
+    <>
+      <div className="p-4 border-b border-gray-300 text-center">
+        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Assigned</p>
+        <p className="font-medium text-gray-800 mb-2">{issue?.assignee?.username || "Unassigned"}</p>
+        {isAdmin && (
+          <select
+            value={issue?.assignee?.id || ""}
+            onChange={(e) => handleReassign(e.target.value)}
+            disabled={isReassigning}
+            className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+          >
+            <option value="">Unassigned</option>
+            {workers.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.username}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      <div className="p-4 border-b border-gray-300 text-center">
+        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Status</p>
+        <p className="text-sm text-gray-800 mb-2">{issue?.status || ""}</p>
+        {canChangeStatus ? (
+          <select
+            value={issue?.status || ""}
+            onChange={(e) => handleStatusChange(e.target.value)}
+            disabled={isChangingStatus}
+            className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+          >
+            <option value="open">Open</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        ) : (
+          <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
+            Change
+          </button>
+        )}
+      </div>
+
+      <div className="p-4 flex-1">
+        <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">Internal Notes</p>
+        <div className="space-y-2">
+          <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-2 px-4 rounded w-full text-left truncate">
+            Note
+          </button>
+        </div>
+      </div>
+    </>
+  );
+
   const layout = (
-    <div className={`flex flex-col ${isModal ? "h-full" : "min-h-screen bg-white"}`}>
+    <div className="flex flex-col bg-white h-full">
       <div className="flex items-center justify-between border-b border-gray-400 p-4 shrink-0">
-        <h2 className="text-lg font-semibold uppercase tracking-wide truncate pr-4">
+        <h2 className="text-lg font-semibold uppercase tracking-wide truncate pr-4 min-w-0 flex-1">
           {issue ? `ISSUE SUBJECT: ${issue.subject}` : `ISSUE #${id}`}
         </h2>
-        {isModal && (
+        {isForeground && (
           <button
             onClick={close}
-            className="border border-black px-3 py-1 text-sm hover:bg-gray-100 shrink-0"
+            className="border border-black px-3 py-1 text-sm hover:bg-gray-100 shrink-0 whitespace-nowrap ml-4"
           >
             Close
           </button>
@@ -201,6 +256,12 @@ export default function TicketPage() {
 
       <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
         <div className="flex-1 flex flex-col min-w-0 border-r border-gray-400">
+          {isMobile && (
+            <div className="border-b border-gray-400 bg-gray-50 shrink-0">
+              {sidebarControls}
+            </div>
+          )}
+
           <div className="flex justify-between items-center p-3 border-b border-gray-300 bg-gray-50">
             <span className="text-sm font-medium text-gray-700">
               Room {issue?.room?.code || "N/A"}
@@ -249,62 +310,11 @@ export default function TicketPage() {
           </div>
         </div>
 
-        <div className="w-full md:w-64 bg-gray-50 flex flex-col shrink-0">
-          <div className="p-4 border-b border-gray-300 text-center">
-            <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Assigned</p>
-            <p className="font-medium text-gray-800 mb-2">{issue?.assignee?.username || "Unassigned"}</p>
-            {isAdmin ? (
-              <select
-                value={issue?.assignee?.id || ""}
-                onChange={(e) => handleReassign(e.target.value)}
-                disabled={isReassigning}
-                className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
-              >
-                <option value="">Unassigned</option>
-                {workers.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.username}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <button className="bg-red-500 hover:bg-red-600 text-white text-xs font-bold py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
-                REASSIGN
-              </button>
-            )}
+        {!isMobile && (
+          <div className="w-full md:w-64 bg-gray-50 flex flex-col shrink-0">
+            {sidebarControls}
           </div>
-
-          <div className="p-4 border-b border-gray-300 text-center">
-            <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Status</p>
-            <p className="text-sm text-gray-800 mb-2">{issue?.status || ""}</p>
-            {canChangeStatus ? (
-              <select
-                value={issue?.status || ""}
-                onChange={(e) => handleStatusChange(e.target.value)}
-                disabled={isChangingStatus}
-                className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
-              >
-                <option value="open">Open</option>
-                <option value="in_progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-                <option value="rejected">Rejected</option>
-              </select>
-            ) : (
-              <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
-                Change
-              </button>
-            )}
-          </div>
-
-          <div className="p-4 flex-1">
-            <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">Internal Notes</p>
-            <div className="space-y-2">
-              <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-2 px-4 rounded w-full text-left truncate">
-                Note
-              </button>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
 
       {pendingStatus && (
@@ -355,10 +365,17 @@ export default function TicketPage() {
     </div>
   );
 
-  // Full page version
-  if (!isModal) {
+  if (!isForeground) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="absolute inset-0 bg-white flex flex-col z-10">
+        {layout}
+      </div>
+    );
+  }
+
+  if (isMobile) {
+    return (
+      <div className="absolute inset-0 bg-white flex flex-col z-10">
         {layout}
       </div>
     );
