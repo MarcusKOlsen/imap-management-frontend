@@ -1,17 +1,17 @@
-// TODO: ADD NOTES AND LOG AND DOUBLE CHECK MOBILE LAYOUT
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import type { IssueOut } from "../api/types/issue";
+import type { IssueOut, IssueDetailOut } from "../api/types/issue";
 import type { StaffRole, Me } from "../api/types/auth";
 import { issueService } from "../api/services/issueService";
 import { authService } from "../api/services/authService";
+import { IssueLogComponent } from "../components/IssueLogComponent";
 
 export default function TicketDetailsPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams<{ id: string }>();
 
-  const [issue, setIssue] = useState<IssueOut | null>(null);
+  const [issue, setIssue] = useState<IssueDetailOut | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,6 +25,10 @@ export default function TicketDetailsPage() {
   const [pendingStatus, setPendingStatus] = useState<string | null>(null);
   const [statusNote, setStatusNote] = useState("");
   const [statusError, setStatusError] = useState<string | null>(null);
+
+  const [noteText, setNoteText] = useState("");
+  const [isAddingNote, setIsAddingNote] = useState(false);
+  const [noteError, setNoteError] = useState<string | null>(null);
 
   const state = location.state as { background?: Location } | null;
   const isForeground = state?.background?.pathname === "/";
@@ -120,6 +124,10 @@ export default function TicketDetailsPage() {
   const isAdmin = role === "admin" || role === "superadmin";
   const isAssignee = me?.id === issue?.assignee?.id;
   const canChangeStatus = isAdmin || isAssignee;
+  const notes = issue?.events?.filter((e) => e.kind === "note") ?? [];
+
+
+
 
   const handleReassign = async (assigneeId: string) => {
     if (!issue || !assigneeId) return;
@@ -128,7 +136,7 @@ export default function TicketDetailsPage() {
       const updated = await issueService.updateIssue(issue.id, {
         assignee_id: Number(assigneeId),
       });
-      setIssue(updated);
+      setIssue((prev) => (prev ? { ...prev, ...updated } : prev));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reassign");
     } finally {
@@ -146,7 +154,7 @@ export default function TicketDetailsPage() {
         status: status as IssueOut["status"],
         note,
       });
-      setIssue(updated);
+      setIssue((prev) => (prev ? { ...prev, ...updated } : prev));
       setPendingStatus(null);
       setStatusNote("");
     } catch (err) {
@@ -185,68 +193,116 @@ export default function TicketDetailsPage() {
     setStatusError(null);
   };
 
-  const sidebarControls = (
-    <>
-      <div className="p-4 border-b border-gray-300 text-center">
-        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
-          Assigned
-        </p>
-        <p className="font-medium text-gray-800 mb-2">
-          {issue?.assignee?.username || "Unassigned"}
-        </p>
-        {isAdmin && (
-          <select
-            value={issue?.assignee?.id || ""}
-            onChange={(e) => handleReassign(e.target.value)}
-            disabled={isReassigning}
-            className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
-          >
-            <option value="">Unassigned</option>
-            {workers.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.username}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
 
-      <div className="p-4 border-b border-gray-300 text-center">
-        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
-          Status
-        </p>
-        <p className="text-sm text-gray-800 mb-2">{issue?.status || ""}</p>
-        {canChangeStatus ? (
-          <select
-            value={issue?.status || ""}
-            onChange={(e) => handleStatusChange(e.target.value)}
-            disabled={isChangingStatus}
-            className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
-          >
-            <option value="open">Open</option>
-            <option value="in_progress">In Progress</option>
-            <option value="resolved">Resolved</option>
-            <option value="rejected">Rejected</option>
-          </select>
-        ) : (
-          <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
-            Change
-          </button>
-        )}
-      </div>
+const handleAddNote = async () => {
+  if (!issue || !noteText.trim()) return;
+  setIsAddingNote(true);
+  setNoteError(null);
+  try {
+    await issueService.addNote(issue.id, { note: noteText.trim() });
+    const updated = await issueService.getIssue(issue.id);
+    setIssue(updated);
+    setNoteText("");
+  } catch (err) {
+    setNoteError(err instanceof Error ? err.message : "Failed to add note");
+  } finally {
+    setIsAddingNote(false);
+  }
+};
 
-      <div className="p-4 flex-1">
-        <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">
-          Internal Notes
-        </p>
-        <div className="space-y-2">
-          <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-2 px-4 rounded w-full text-left truncate">
-            Note
-          </button>
-        </div>
-      </div>
-    </>
-  );
+const sidebarControls = (
+  <>
+    <div className="p-4 border-b border-gray-300 text-center">
+      <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
+        Assigned
+      </p>
+      <p className="font-medium text-gray-800 mb-2">
+        {issue?.assignee?.username || "Unassigned"}
+      </p>
+      {isAdmin && (
+        <select
+          value={issue?.assignee?.id || ""}
+          onChange={(e) => handleReassign(e.target.value)}
+          disabled={isReassigning}
+          className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+        >
+          <option value="">Unassigned</option>
+          {workers.map((w) => (
+            <option key={w.id} value={w.id}>
+              {w.username}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+
+    <div className="p-4 border-b border-gray-300 text-center">
+      <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
+        Status
+      </p>
+      <p className="text-sm text-gray-800 mb-2">{issue?.status || ""}</p>
+      {canChangeStatus ? (
+        <select
+          value={issue?.status || ""}
+          onChange={(e) => handleStatusChange(e.target.value)}
+          disabled={isChangingStatus}
+          className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+        >
+          <option value="open">Open</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      ) : (
+        <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
+          Change
+        </button>
+      )}
+    </div>
+
+    <div className="p-4 flex-1 md:overflow-y-auto">
+      <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">
+        Internal Notes
+      </p>
+
+      {notes.length === 0 ? (
+        <p className="text-xs text-gray-500 text-center mb-3">No notes yet.</p>
+      ) : (
+        <ul className="list-disc list-outside pl-5 space-y-2 mb-3">
+          {notes.map((n) => (
+            <li key={n.id} className="text-xs text-gray-800 leading-relaxed">
+              <div className="whitespace-pre-wrap break-words">{n.note}</div>
+              <div className="text-[10px] text-gray-500">
+                {n.actor?.username ?? "Unknown"} ·{" "}
+                {new Date(n.created_at).toLocaleString()}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <textarea
+        className="w-full rounded border border-gray-400 px-2 py-1 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-400"
+        rows={3}
+        value={noteText}
+        onChange={(e) => {
+          setNoteText(e.target.value);
+          setNoteError(null);
+        }}
+        placeholder="Add a note..."
+      />
+      {noteError && <p className="text-xs text-red-600 mt-1">{noteError}</p>}
+      <button
+        type="button"
+        onClick={handleAddNote}
+        disabled={isAddingNote || !noteText.trim()}
+        className="mt-2 bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full disabled:opacity-50"
+      >
+        {isAddingNote ? "Saving..." : "Add note"}
+      </button>
+    </div>
+  </>
+);
 
   const layout = (
     <div className="flex flex-col bg-white h-full">
@@ -264,7 +320,7 @@ export default function TicketDetailsPage() {
         )}
       </div>
 
-      <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+      <div className="flex flex-col md:flex-row flex-1">
         <div className="flex-1 flex flex-col min-w-0 border-r border-gray-400">
           {isMobile && (
             <div className="border-b border-gray-400 bg-gray-50 shrink-0">
@@ -315,12 +371,13 @@ export default function TicketDetailsPage() {
           </div>
 
           <div className="border-t border-gray-400 h-48 flex flex-col shrink-0">
-            <div className="flex gap-2 p-2 bg-gray-50 border-b border-gray-200">
-              <span className="text-xs font-semibold text-gray-700 px-3 py-1">
-                Log
-              </span>
-            </div>
-            <div className="flex-1 p-3 overflow-y-auto bg-gray-50 text-sm text-gray-600" />
+            {issue ? (
+              <IssueLogComponent issueId={issue.id} />
+            ) : (
+              <div className="flex-1 flex items-center justify-center text-sm text-gray-500 bg-gray-50">
+                Loading log...
+              </div>
+            )}
           </div>
         </div>
 
