@@ -1,3 +1,4 @@
+// TODO: ADD NOTES AND LOG AND DOUBLE CHECK MOBILE LAYOUT
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import type { IssueOut } from "../api/types/issue";
@@ -37,8 +38,6 @@ export default function TicketPage() {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  const isModal = isForeground && !isMobile;
 
   const close = () => {
     navigate(-1);
