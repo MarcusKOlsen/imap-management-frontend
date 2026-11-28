@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import type { IssueOut } from "../api/types/issue";
+import type { StaffRole, Me } from "../api/types/auth";
 import { issueService } from "../api/services/issueService";
+import { authService } from "../api/services/authService";
 
 export default function TicketPage() {
   const navigate = useNavigate();
@@ -12,11 +14,34 @@ export default function TicketPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [me, setMe] = useState<Me | null>(null);
+  const [workers, setWorkers] = useState<Me[]>([]);
+  const [isReassigning, setIsReassigning] = useState(false);
+  const [isChangingStatus, setIsChangingStatus] = useState(false);
+
+  const [photoUrls, setPhotoUrls] = useState<Record<number, string>>({});
+
+  const [pendingStatus, setPendingStatus] = useState<string | null>(null);
+  const [statusNote, setStatusNote] = useState("");
+  const [statusError, setStatusError] = useState<string | null>(null);
+
   const state = location.state as { background?: Location } | null;
   const isForeground = state?.background?.pathname === "/";
 
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const isModal = isForeground && !isMobile;
+
   const close = () => {
-    if (isForeground) navigate("/");
+    if (isModal) navigate("/");
   };
 
   useEffect(() => {
@@ -24,8 +49,14 @@ export default function TicketPage() {
     (async () => {
       try {
         setIsLoading(true);
-        const response = await issueService.getIssue(Number(id));
-        if (!ignore) setIssue(response);
+        const [issueRes, meRes] = await Promise.all([
+          issueService.getIssue(Number(id)),
+          authService.getMe(),
+        ]);
+        if (!ignore) {
+          setIssue(issueRes);
+          setMe(meRes);
+        }
       } catch (err) {
         if (!ignore) {
           setError(err instanceof Error ? err.message : "Failed to load issue");
@@ -39,42 +70,296 @@ export default function TicketPage() {
     };
   }, [id]);
 
-  // TODO: MAKE MOBILE ALWAYS BE FULL PAGE AND CHANGE LAYOUT FOR IT
-  const pageContent = (
-    <>
-      <div className="flex items-center justify-between border-b border-gray-400 p-4">
-        <h2 className="text-lg font-semibold uppercase tracking-wide">
-          {issue ? `Issue ${issue.id}: ${issue.subject}` : `Issue #${id}`}
+  useEffect(() => {
+    if (!me) return;
+    const role = me.role;
+    if (role === "admin" || role === "superadmin") {
+      authService.listUsers().then(setWorkers).catch(() => {});
+    }
+  }, [me]);
+
+  useEffect(() => {
+    if (!issue || issue.photos.length === 0) return;
+    let cancelled = false;
+
+    (async () => {
+      const entries = await Promise.all(
+        issue.photos.map(async (photo) => {
+          try {
+            const blob = await issueService.getPhoto(issue.id, photo.id);
+            return [photo.id, URL.createObjectURL(blob)] as const;
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      if (cancelled) return;
+
+      const next: Record<number, string> = {};
+      for (const entry of entries) {
+        if (entry) next[entry[0]] = entry[1];
+      }
+      setPhotoUrls(next);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [issue]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(photoUrls).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [photoUrls]);
+
+  const role: StaffRole | undefined = me?.role;
+  const isAdmin = role === "admin" || role === "superadmin";
+  const isAssignee = me?.id === issue?.assignee?.id;
+  const canChangeStatus = isAdmin || isAssignee;
+
+  const handleReassign = async (assigneeId: string) => {
+    if (!issue || !assigneeId) return;
+    setIsReassigning(true);
+    try {
+      const updated = await issueService.updateIssue(issue.id, {
+        assignee_id: Number(assigneeId),
+      });
+      setIssue(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to reassign");
+    } finally {
+      setIsReassigning(false);
+    }
+  };
+
+  const applyStatusChange = async (status: string, note?: string) => {
+    if (!issue) return;
+    setIsChangingStatus(true);
+    setError(null);
+    setStatusError(null);
+    try {
+      const updated = await issueService.updateIssue(issue.id, {
+        status: status as IssueOut["status"],
+        note,
+      });
+      setIssue(updated);
+      setPendingStatus(null);
+      setStatusNote("");
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to change status";
+      setStatusError(message);
+      setError(message);
+    } finally {
+      setIsChangingStatus(false);
+    }
+  };
+
+  const handleStatusChange = async (status: string) => {
+    if (!issue || !status) return;
+    if (status === "resolved" || status === "rejected") {
+      setPendingStatus(status);
+      setStatusNote("");
+      setStatusError(null);
+      return;
+    }
+    await applyStatusChange(status);
+  };
+
+  const confirmPendingStatus = async () => {
+    if (!pendingStatus) return;
+    if (!statusNote.trim()) {
+      setStatusError("A note is required for this status change.");
+      return;
+    }
+    await applyStatusChange(pendingStatus, statusNote.trim());
+  };
+
+  const cancelPendingStatus = () => {
+    setPendingStatus(null);
+    setStatusNote("");
+    setStatusError(null);
+  };
+
+  const layout = (
+    <div className={`flex flex-col ${isModal ? "h-full" : "min-h-screen bg-white"}`}>
+      <div className="flex items-center justify-between border-b border-gray-400 p-4 shrink-0">
+        <h2 className="text-lg font-semibold uppercase tracking-wide truncate pr-4">
+          {issue ? `ISSUE SUBJECT: ${issue.subject}` : `ISSUE #${id}`}
         </h2>
-        {isForeground && (
+        {isModal && (
           <button
             onClick={close}
-            className="border border-black px-3 py-1 text-sm hover:bg-gray-100"
+            className="border border-black px-3 py-1 text-sm hover:bg-gray-100 shrink-0"
           >
             Close
           </button>
         )}
       </div>
-      <div className="p-4">
-        {isLoading && <p className="text-sm text-gray-500">Loading...</p>}
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {issue && (
-          <>
-            <p className="text-sm text-gray-700 mb-2">{issue.description}</p>
-            <p className="text-xs text-gray-500">
-              Room {issue.room.code} - {issue.status}
-            </p>
-          </>
-        )}
+
+      <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+        <div className="flex-1 flex flex-col min-w-0 border-r border-gray-400">
+          <div className="flex justify-between items-center p-3 border-b border-gray-300 bg-gray-50">
+            <span className="text-sm font-medium text-gray-700">
+              Room {issue?.room?.code || "N/A"}
+            </span>
+            <span className="text-xs text-gray-500">
+              {issue ? new Date(issue.created_at).toLocaleString() : ""}
+            </span>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 space-y-6">
+            {isLoading && <p className="text-sm text-gray-500">Loading...</p>}
+            {error && <p className="text-sm text-red-600">{error}</p>}
+
+            {issue && (
+              <>
+                <div className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+                  {issue.description}
+                </div>
+
+                {issue.photos.length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-gray-600">Attached Images:</p>
+                    <div className="flex gap-4 overflow-x-auto pb-2">
+                      {issue.photos.map((photo) => (
+                        <img
+                          key={photo.id}
+                          src={photoUrls[photo.id]}
+                          alt="Attached"
+                          className="h-24 w-32 object-cover border border-gray-300 shrink-0"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-gray-500">No attached images</p>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="border-t border-gray-400 h-48 flex flex-col shrink-0">
+            <div className="flex gap-2 p-2 bg-gray-50 border-b border-gray-200">
+              <span className="text-xs font-semibold text-gray-700 px-3 py-1">Log</span>
+            </div>
+            <div className="flex-1 p-3 overflow-y-auto bg-gray-50 text-sm text-gray-600" />
+          </div>
+        </div>
+
+        <div className="w-full md:w-64 bg-gray-50 flex flex-col shrink-0">
+          <div className="p-4 border-b border-gray-300 text-center">
+            <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Assigned</p>
+            <p className="font-medium text-gray-800 mb-2">{issue?.assignee?.username || "Unassigned"}</p>
+            {isAdmin ? (
+              <select
+                value={issue?.assignee?.id || ""}
+                onChange={(e) => handleReassign(e.target.value)}
+                disabled={isReassigning}
+                className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+              >
+                <option value="">Unassigned</option>
+                {workers.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.username}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <button className="bg-red-500 hover:bg-red-600 text-white text-xs font-bold py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
+                REASSIGN
+              </button>
+            )}
+          </div>
+
+          <div className="p-4 border-b border-gray-300 text-center">
+            <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Status</p>
+            <p className="text-sm text-gray-800 mb-2">{issue?.status || ""}</p>
+            {canChangeStatus ? (
+              <select
+                value={issue?.status || ""}
+                onChange={(e) => handleStatusChange(e.target.value)}
+                disabled={isChangingStatus}
+                className="w-full rounded border border-gray-400 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400 disabled:opacity-50"
+              >
+                <option value="open">Open</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            ) : (
+              <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full opacity-50 cursor-not-allowed">
+                Change
+              </button>
+            )}
+          </div>
+
+          <div className="p-4 flex-1">
+            <p className="text-xs font-semibold text-gray-500 uppercase text-center mb-2">Internal Notes</p>
+            <div className="space-y-2">
+              <button className="bg-gray-700 hover:bg-gray-800 text-white text-xs py-2 px-4 rounded w-full text-left truncate">
+                Note
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-    </>
+
+      {pendingStatus && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white border border-black shadow-xl w-full max-w-md"
+          >
+            <div className="border-b border-gray-400 p-4">
+              <h3 className="text-sm font-semibold uppercase tracking-wide">
+                {pendingStatus === "resolved" ? "Resolve" : "Reject"} issue
+              </h3>
+            </div>
+            <div className="p-4 space-y-3">
+              <textarea
+                className="w-full rounded border border-gray-400 px-2 py-1 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-400"
+                rows={4}
+                value={statusNote}
+                onChange={(e) => {
+                  setStatusNote(e.target.value);
+                  setStatusError(null);
+                }}
+                placeholder="Enter a note..."
+              />
+              {statusError && (
+                <p className="text-xs text-red-600">{statusError}</p>
+              )}
+            </div>
+            <div className="flex justify-end gap-2 border-t border-gray-400 p-3">
+              <button
+                onClick={cancelPendingStatus}
+                disabled={isChangingStatus}
+                className="rounded border border-gray-400 px-3 py-1 text-xs text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmPendingStatus}
+                disabled={isChangingStatus || !statusNote.trim()}
+                className="rounded bg-gray-700 px-3 py-1 text-xs text-white hover:bg-gray-800 disabled:opacity-50"
+              >
+                {isChangingStatus ? "Saving..." : "Confirm"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 
-  if (!isForeground) {
-    // Full page version
+  // Full page version
+  if (!isModal) {
     return (
-      <div className="max-w-3xl mx-auto border border-black bg-white my-6">
-        {pageContent}
+      <div className="min-h-screen bg-white">
+        {layout}
       </div>
     );
   }
@@ -82,13 +367,13 @@ export default function TicketPage() {
   return (
     <div
       onClick={close}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white border border-black shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto"
+        className="bg-white border border-black shadow-xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden"
       >
-        {pageContent}
+        {layout}
       </div>
     </div>
   );
