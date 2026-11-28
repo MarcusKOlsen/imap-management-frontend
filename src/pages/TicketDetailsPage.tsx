@@ -6,7 +6,7 @@ import type { StaffRole, Me } from "../api/types/auth";
 import { issueService } from "../api/services/issueService";
 import { authService } from "../api/services/authService";
 
-export default function TicketPage() {
+export default function TicketDetailsPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams<{ id: string }>();
