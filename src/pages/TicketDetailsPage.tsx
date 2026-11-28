@@ -130,9 +130,12 @@ export default function TicketDetailsPage() {
     if (!issue || !assigneeId) return;
     setIsReassigning(true);
     try {
-      const updated = await issueService.updateIssue(issue.id, {
-        assignee_id: Number(assigneeId),
-      });
+      const updated =
+        Number(assigneeId) === me?.id
+          ? await issueService.claimIssue(issue.id)
+          : await issueService.updateIssue(issue.id, {
+              assignee_id: Number(assigneeId),
+            });
       setIssue((prev) => (prev ? { ...prev, ...updated } : prev));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reassign");
@@ -229,6 +232,16 @@ export default function TicketDetailsPage() {
               </option>
             ))}
           </select>
+        )}
+        {!issue?.assignee && me && (
+          <button
+            type="button"
+            onClick={() => handleReassign(String(me.id))}
+            disabled={isReassigning}
+            className="mt-2 bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full disabled:opacity-50"
+          >
+            {isReassigning ? "Assigning..." : "Assign to me"}
+          </button>
         )}
       </div>
 
