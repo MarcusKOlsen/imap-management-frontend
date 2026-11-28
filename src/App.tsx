@@ -9,15 +9,22 @@ import AdminPage from "./pages/AdminPage";
 import SupportPage from "./pages/SupportPage";
 import MyTicketsPage from "./pages/MyTicketsPage";
 import MapPage from "./pages/MapPage";
+import TicketDetailsPage from "./pages/TicketDetailsPage";
 
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
-export default function App() {
+function PageRoutes() {
+  const location = useLocation();
+  const state = location.state as { background?: Location } | null;
+  const background =
+    state?.background?.pathname === "/" ? state.background : undefined;
+
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public with no navbar */}
+    <>
+      <Routes location={background || location}>
+        {/* No navbar */}
+        {/* Public */}
         <Route path="/report/:token?" element={<ReportPage />} />
         <Route path="/track/:token" element={<TrackerPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -49,13 +56,42 @@ export default function App() {
             path="/mytickets"
             element={
               <ProtectedRouteComponent>
-                {" "}
-                <MyTicketsPage />{" "}
+                <MyTicketsPage />
+              </ProtectedRouteComponent>
+            }
+          />
+
+          <Route
+            path="/issue/:id"
+            element={
+              <ProtectedRouteComponent>
+                <TicketDetailsPage />
               </ProtectedRouteComponent>
             }
           />
         </Route>
       </Routes>
+
+      {background && (
+        <Routes>
+          <Route
+            path="/issue/:id"
+            element={
+              <ProtectedRouteComponent>
+                <TicketDetailsPage />
+              </ProtectedRouteComponent>
+            }
+          />
+        </Routes>
+      )}
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <PageRoutes />
     </BrowserRouter>
   );
 }
