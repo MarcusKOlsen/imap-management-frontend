@@ -9,7 +9,7 @@ import AdminPage from "./pages/AdminPage";
 import SupportPage from "./pages/SupportPage";
 import MyTicketsPage from "./pages/MyTicketsPage";
 import MapPage from "./pages/MapPage";
-import TicketPage from "./pages/TicketPage";
+import TicketPage from "./pages/TicketDetailsPage";
 
 import "./App.css";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
