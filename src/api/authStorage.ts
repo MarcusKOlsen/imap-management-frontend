@@ -28,22 +28,27 @@ export const authStorage = {
   refresh: (() => {
     let token: Promise<string> | null = null;
     return (): Promise<string> => {
-       token ??= (async () => {
+      token ??= (async () => {
         const refresh = localStorage.getItem(refreshToken);
         if (!refresh) throw new Error("No refresh token");
 
         const { default: apiRequest } = await import("./client");
         const { ENDPOINTS } = await import("./endpoints");
 
-        const tokenPair = await apiRequest<AccessToken>(ENDPOINTS.auth.refresh, {
-          method: "POST",
-          body: JSON.stringify({ refresh }),
-          _skipAuth: true,
-        });
+        const tokenPair = await apiRequest<AccessToken>(
+          ENDPOINTS.auth.refresh,
+          {
+            method: "POST",
+            body: JSON.stringify({ refresh }),
+            _skipAuth: true,
+          },
+        );
 
         authStorage.set(tokenPair.access);
         return tokenPair.access;
-      })().finally(() => { token = null; });
+      })().finally(() => {
+        token = null;
+      });
       return token;
     };
   })(),
