@@ -1,3 +1,5 @@
+import type { AccessToken } from "./types/auth";
+
 const accessToken = "accessToken";
 const refreshToken = "refreshToken";
 const EVENT = "auth-changed";
@@ -22,6 +24,29 @@ export const authStorage = {
     localStorage.removeItem(refreshToken);
     notify();
   },
+
+  refresh: (() => {
+    let token: Promise<string> | null = null;
+    return (): Promise<string> => {
+       token ??= (async () => {
+        const refresh = localStorage.getItem(refreshToken);
+        if (!refresh) throw new Error("No refresh token");
+
+        const { default: apiRequest } = await import("./client");
+        const { ENDPOINTS } = await import("./endpoints");
+
+        const tokenPair = await apiRequest<AccessToken>(ENDPOINTS.auth.refresh, {
+          method: "POST",
+          body: JSON.stringify({ refresh }),
+          _skipAuth: true,
+        });
+
+        authStorage.set(tokenPair.access);
+        return tokenPair.access;
+      })().finally(() => { token = null; });
+      return token;
+    };
+  })(),
 
   // Listen to login/logout
   subscribe: (cb: () => void): (() => void) => {
