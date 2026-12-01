@@ -1,3 +1,5 @@
+import TicketsComponent from "../components/TicketsComponent";
+
 export default function MyTicketsPage() {
-  return <>TEMP</>;
+  return <TicketsComponent />;
 }
