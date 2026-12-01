@@ -9,9 +9,11 @@ import { SearchableListComponent } from "./SearchableListComponent";
 
 type TicketsComponentProps = {
   personalOnly?: boolean;
-}
+};
 
-export default function TicketsComponent( {personalOnly = false}: TicketsComponentProps) {
+export default function TicketsComponent({
+  personalOnly = false,
+}: TicketsComponentProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -51,14 +53,11 @@ export default function TicketsComponent( {personalOnly = false}: TicketsCompone
   }, []);
 
   useEffect(() => {
-    if (!personalOnly) {
-      setMe(null);
-      return;
-    }
+    if (!personalOnly) return;
 
     let ignore = false;
-    
-    (async () =>  {
+
+    (async () => {
       try {
         const meData = await authService.getMe();
         if (!ignore) setMe(meData);

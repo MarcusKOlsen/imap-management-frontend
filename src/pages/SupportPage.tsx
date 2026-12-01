@@ -39,7 +39,9 @@ export default function SupportPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
       <div className="w-full max-w-lg border border-gray-200 rounded-lg p-6">
-        <h1 className="text-2xl font-semibold mb-2">Contact Support (PLACEHOLDER, NOT FUNCTIONAL)</h1>
+        <h1 className="text-2xl font-semibold mb-2">
+          Contact Support (PLACEHOLDER, NOT FUNCTIONAL)
+        </h1>
         <p className="text-gray-600 mb-6">
           Send us a message at{" "}
           <a
@@ -66,9 +68,7 @@ export default function SupportPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Email
-              </label>
+              <label className="block text-sm font-medium mb-1">Email</label>
               <input
                 type="email"
                 value={email}
