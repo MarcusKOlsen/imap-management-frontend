@@ -17,6 +17,7 @@ export const authService = {
     return apiRequest<TokenPair>(ENDPOINTS.auth.login, {
       method: "POST",
       body: JSON.stringify(creds),
+      _skipAuth: true,
     });
   },
 
