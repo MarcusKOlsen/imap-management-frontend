@@ -27,14 +27,13 @@ export default function MapComponent() {
 
         mapRef.current = map;
 
-        const res = await fetch("/maps/dust2/map.geojson");
+        const res = await fetch("/maps/imada/map.geojson");
 
         if (!res.ok) {
           throw new Error(`Failed to load GeoJSON: ${res.status}`);
         }
 
         map.setImdf([await res.text()]);
-        map.centerOn(0, 0, 220);
 
         setLevels(Array.from(map.levels()));
         setActiveLevel(map.level());
@@ -56,15 +55,20 @@ export default function MapComponent() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = canvas?.parentElement;
+    if (!canvas || !container) return;
 
-    if (!container) return;
-
-    const observer = new ResizeObserver(() => {
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      const { clientWidth, clientHeight } = container;
+      canvas.width = Math.round(clientWidth * dpr);
+      canvas.height = Math.round(clientHeight * dpr);
       mapRef.current?.resize?.();
-    });
+    };
 
+    resize();
+
+    const observer = new ResizeObserver(resize);
     observer.observe(container);
-
     return () => observer.disconnect();
   }, []);
 
