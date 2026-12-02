@@ -2,13 +2,22 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import type { IssueOut } from "../api/types/issue";
+import type { Me } from "../api/types/auth";
 import { issueService } from "../api/services/issueService";
+import { authService } from "../api/services/authService";
 import { SearchableListComponent } from "./SearchableListComponent";
 
-export default function TicketsComponent() {
+type TicketsComponentProps = {
+  personalOnly?: boolean;
+};
+
+export default function TicketsComponent({
+  personalOnly = false,
+}: TicketsComponentProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [me, setMe] = useState<Me | null>(null);
   const [issues, setIssues] = useState<IssueOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,11 +52,34 @@ export default function TicketsComponent() {
     };
   }, []);
 
-  const displayIssues = shouldShowClosed
-    ? issues
-    : issues.filter(
-        (issue) => issue.status !== "resolved" && issue.status !== "rejected",
-      );
+  useEffect(() => {
+    if (!personalOnly) return;
+
+    let ignore = false;
+
+    (async () => {
+      try {
+        const meData = await authService.getMe();
+        if (!ignore) setMe(meData);
+      } catch {
+        if (!ignore) setMe(null);
+      }
+    })();
+
+    return () => {
+      ignore = true;
+    };
+  }, [personalOnly]);
+
+  const displayIssues = issues
+    .filter((issue) =>
+      shouldShowClosed
+        ? true
+        : issue.status !== "resolved" && issue.status !== "rejected",
+    )
+    .filter((issue) =>
+      personalOnly ? me !== null && issue.assignee?.id === me.id : true,
+    );
 
   return (
     <div className="h-full p-4">
@@ -56,7 +88,7 @@ export default function TicketsComponent() {
         items={displayIssues}
         query={search}
         onQueryChange={setSearch}
-        loading={loading}
+        loading={loading || (personalOnly && me === null)}
         error={error}
         emptyText="No tickets found."
         noMatchText="No tickets matched your search."

@@ -125,7 +125,7 @@ export default function NavbarComponent() {
         {isLoggedIn ? (
           <div className="flex items-center justify-between">
             <NavLink to="/" className="text-2xl text-gray-600">
-              LOGO
+              IMAP
             </NavLink>
             <div ref={mobileMenuRef}>{hamburgerIcon}</div>
           </div>
@@ -133,7 +133,7 @@ export default function NavbarComponent() {
           <div className="flex items-center justify-between">
             <div className="w-10" />
             <NavLink to="/" className="text-2xl text-gray-600">
-              LOGO
+              IMAP
             </NavLink>
             <div ref={mobileMenuRef}>{hamburgerIcon}</div>
           </div>
@@ -221,7 +221,7 @@ export default function NavbarComponent() {
       {/* Desktop */}
       <div className="hidden md:flex items-center justify-between">
         <NavLink to="/" className="text-2xl text-gray-600">
-          LOGO
+          IMAP
         </NavLink>
 
         <nav className="flex items-center gap-3">
