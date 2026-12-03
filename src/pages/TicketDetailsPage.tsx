@@ -128,22 +128,34 @@ export default function TicketDetailsPage() {
 
   const handleReassign = async (assigneeId: string) => {
     if (!issue) return;
-    if (assigneeId === undefined || assigneeId === null) return;
 
     setIsReassigning(true);
     try {
       const updated =
         assigneeId === ""
           ? await issueService.updateIssue(issue.id, { assignee_id: null })
-          : Number(assigneeId) === me?.id
-            ? await issueService.claimIssue(issue.id)
-            : await issueService.updateIssue(issue.id, {
-                assignee_id: Number(assigneeId),
-              });
+          : await issueService.updateIssue(issue.id, {
+              assignee_id: Number(assigneeId),
+            });
 
       setIssue((prev) => (prev ? { ...prev, ...updated } : prev));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reassign");
+    } finally {
+      setIsReassigning(false);
+    }
+  };
+
+  const handleClaim = async () => {
+    if (!issue) return;
+
+    setIsReassigning(true);
+    try {
+      const updated = await issueService.claimIssue(issue.id);
+      setIssue((prev) => (prev ? { ...prev, ...updated } : prev));
+    } catch (err) {
+      console.error("claim failed", err, (err as any)?.response?.data);
+      setError(err instanceof Error ? err.message : "Failed to claim issue");
     } finally {
       setIsReassigning(false);
     }
@@ -241,7 +253,7 @@ export default function TicketDetailsPage() {
         {!issue?.assignee && me && (
           <button
             type="button"
-            onClick={() => handleReassign(String(me.id))}
+            onClick={handleClaim}
             disabled={isReassigning}
             className="mt-2 bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full disabled:opacity-50"
           >
