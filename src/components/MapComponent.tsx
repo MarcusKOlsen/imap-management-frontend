@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 
 export default function MapComponent() {
+  const ZOOMFACTOR = 0.1;
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mapRef = useRef<MapView | null>(null);
 
@@ -73,12 +75,44 @@ export default function MapComponent() {
     setActiveLevel(level);
   }
 
+  function zoomIn() {
+    console.log("zoom zoom zoom in");
+    mapRef.current?.setZoom?.(1 + ZOOMFACTOR);
+    // Resize needed for zoom to take effect, otherwise it waits until next update
+    mapRef.current?.resize?.();
+  }
+
+  function zoomOut() {
+    console.log("zoom zoom zoom zoom out");
+    mapRef.current?.setZoom?.(1 - ZOOMFACTOR);
+    // Resize needed for zoom to take effect, otherwise it waits until next update
+    mapRef.current?.resize?.();
+  }
+
   return (
     <main className="relative w-full h-full min-w-0 min-h-0 overflow-hidden">
       <canvas
         ref={canvasRef}
         className="block w-full h-full touch-none select-none"
       />
+
+      {/* Desktop zoom buttons> */}
+      <div className="hidden md:flex fixed z-20 flex-col gap-2 bottom-6 right-6">
+        <button
+          onClick={zoomIn}
+          aria-label="Zoom in"
+          className="w-10 h-10 flex items-center justify-center bg-yale-blue/95 backdrop-blur-sm text-lavender-veil hover:bg-white/10 hover:text-white transition-colors text-xl font-semibold leading-none"
+        >
+          +
+        </button>
+        <button
+          onClick={zoomOut}
+          aria-label="Zoom out"
+          className="w-10 h-10 flex items-center justify-center bg-yale-blue/95 backdrop-blur-sm text-lavender-veil hover:bg-white/10 hover:text-white transition-colors text-xl font-semibold leading-none"
+        >
+          -
+        </button>
+      </div>
 
       {/* Levels buttons */}
       {levels.length > 0 && (
