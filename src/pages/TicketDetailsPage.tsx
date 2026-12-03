@@ -127,15 +127,20 @@ export default function TicketDetailsPage() {
   const notes = issue?.events?.filter((e) => e.kind === "note") ?? [];
 
   const handleReassign = async (assigneeId: string) => {
-    if (!issue || !assigneeId) return;
+    if (!issue) return;
+    if (assigneeId === undefined || assigneeId === null) return;
+
     setIsReassigning(true);
     try {
       const updated =
-        Number(assigneeId) === me?.id
-          ? await issueService.claimIssue(issue.id)
-          : await issueService.updateIssue(issue.id, {
-              assignee_id: Number(assigneeId),
-            });
+        assigneeId === ""
+          ? await issueService.updateIssue(issue.id, { assignee_id: null })
+          : Number(assigneeId) === me?.id
+            ? await issueService.claimIssue(issue.id)
+            : await issueService.updateIssue(issue.id, {
+                assignee_id: Number(assigneeId),
+              });
+
       setIssue((prev) => (prev ? { ...prev, ...updated } : prev));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reassign");
