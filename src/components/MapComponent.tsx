@@ -76,14 +76,12 @@ export default function MapComponent() {
   }
 
   function zoomIn() {
-    console.log("zoom zoom zoom in");
     mapRef.current?.setZoom?.(1 + ZOOMFACTOR);
     // Resize needed for zoom to take effect, otherwise it waits until next update
     mapRef.current?.resize?.();
   }
 
   function zoomOut() {
-    console.log("zoom zoom zoom zoom out");
     mapRef.current?.setZoom?.(1 - ZOOMFACTOR);
     // Resize needed for zoom to take effect, otherwise it waits until next update
     mapRef.current?.resize?.();
