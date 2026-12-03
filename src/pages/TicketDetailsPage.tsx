@@ -154,7 +154,6 @@ export default function TicketDetailsPage() {
       const updated = await issueService.claimIssue(issue.id);
       setIssue((prev) => (prev ? { ...prev, ...updated } : prev));
     } catch (err) {
-      console.error("claim failed", err, (err as any)?.response?.data);
       setError(err instanceof Error ? err.message : "Failed to claim issue");
     } finally {
       setIsReassigning(false);
