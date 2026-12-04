@@ -32,17 +32,6 @@ export default function AdminPage() {
   const [workerSearch, setWorkerSearch] = useState("");
   const [roomSearch, setRoomSearch] = useState("");
 
-  // Room creation
-  const [newRoom, setNewRoom] = useState({
-    code: "",
-    name: "",
-    building: "",
-    floor: "",
-  });
-  const [creatingRoom, setCreatingRoom] = useState(false);
-  const [createRoomError, setCreateRoomError] = useState<string | null>(null);
-  const [createRoomSuccess, setCreateRoomSuccess] = useState(false);
-
   // QR code
   const [qrRoomId, setQrRoomId] = useState("");
   const [qrImage, setQrImage] = useState<string | null>(null);
@@ -148,40 +137,6 @@ export default function AdminPage() {
       setError(
         err instanceof Error ? err.message : "Failed to refresh workers.",
       );
-    }
-  };
-
-  const setNewRoomField = (field: keyof typeof newRoom, value: string) => {
-    setNewRoom({ ...newRoom, [field]: value });
-    setCreateRoomSuccess(false);
-    setCreateRoomError(null);
-  };
-
-  const createRoom = async () => {
-    setCreatingRoom(true);
-    setCreateRoomError(null);
-    setCreateRoomSuccess(false);
-
-    try {
-      await roomService.createRoom({
-        code: newRoom.code,
-        name: newRoom.name || undefined,
-        building: newRoom.building,
-        floor: Number(newRoom.floor),
-      });
-
-      // Refresh room list
-      const rooms = await roomService.listRooms({});
-      setRoomList(rooms);
-
-      setNewRoom({ code: "", name: "", building: "", floor: "" });
-      setCreateRoomSuccess(true);
-    } catch (err) {
-      setCreateRoomError(
-        err instanceof Error ? err.message : "Failed to create room",
-      );
-    } finally {
-      setCreatingRoom(false);
     }
   };
 
@@ -449,70 +404,6 @@ export default function AdminPage() {
         <h2 className="mb-3 text-center text-sm font-medium">SUPERADMIN</h2>
 
         <div className="space-y-2 border-t border-white/30 pt-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wide">
-            Create room
-          </h3>
-
-          <label className="block text-xs">
-            Code *
-            <input
-              className={inputClass}
-              value={newRoom.code}
-              onChange={(e) => setNewRoomField("code", e.target.value)}
-            />
-          </label>
-
-          <label className="block text-xs">
-            Name
-            <input
-              className={inputClass}
-              value={newRoom.name}
-              onChange={(e) => setNewRoomField("name", e.target.value)}
-            />
-          </label>
-
-          <label className="block text-xs">
-            Building *
-            <input
-              className={inputClass}
-              value={newRoom.building}
-              onChange={(e) => setNewRoomField("building", e.target.value)}
-            />
-          </label>
-
-          <label className="block text-xs">
-            Floor *
-            <input
-              type="number"
-              className={inputClass}
-              value={newRoom.floor}
-              onChange={(e) => setNewRoomField("floor", e.target.value)}
-            />
-          </label>
-
-          <button
-            type="button"
-            onClick={createRoom}
-            disabled={
-              creatingRoom ||
-              !newRoom.code.trim() ||
-              !newRoom.building.trim() ||
-              !newRoom.floor.trim()
-            }
-            className="mt-1 w-full rounded bg-white px-3 py-1.5 text-xs font-semibold text-[#F05B43] hover:bg-white/90 disabled:opacity-50"
-          >
-            {creatingRoom ? "Creating..." : "Create room"}
-          </button>
-
-          {createRoomError && (
-            <p className="text-xs text-white">{createRoomError}</p>
-          )}
-          {createRoomSuccess && (
-            <p className="text-xs text-white">Room created.</p>
-          )}
-        </div>
-
-        <div className="mt-4 space-y-2 border-t border-white/30 pt-3">
           <h3 className="text-xs font-semibold uppercase tracking-wide">
             Admin status
           </h3>
