@@ -10,7 +10,7 @@ type RoomClickInfo = {
 };
 
 export default function MapComponent() {
-  const ZOOMFACTOR = 0.1;
+  const ZOOMFACTOR = 0.25;
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLElement>(null);
