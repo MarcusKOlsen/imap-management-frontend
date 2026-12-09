@@ -25,7 +25,7 @@ export default function MapComponent() {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLElement>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
+  const popupElRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapView | null>(null);
 
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
@@ -33,12 +33,6 @@ export default function MapComponent() {
   const fetchAbortRef = useRef<AbortController | null>(null);
 
   const [isLoggedIn, setIsLoggedIn] = useState(() => authStorage.isLoggedIn());
-  useEffect(() => {
-    return authStorage.subscribe(() => {
-      setIsLoggedIn(authStorage.isLoggedIn());
-    });
-  }, []);
-
   const isLoggedInRef = useRef(isLoggedIn);
   useEffect(() => {
     isLoggedInRef.current = isLoggedIn;
@@ -48,6 +42,11 @@ export default function MapComponent() {
   const [activeLevel, setActiveLevel] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [popup, setPopup] = useState<RoomPopupState | null>(null);
+
+  const popupRef = useRef<RoomPopupState | null>(null);
+  useEffect(() => {
+    popupRef.current = popup;
+  }, [popup]);
 
   function closePopup() {
     fetchAbortRef.current?.abort();
@@ -67,7 +66,7 @@ export default function MapComponent() {
     );
 
     issueService
-      .listIssues({ room: roomId, status: ["open", "in_progress"],})
+      .listIssues({ room: roomId, status: ["open", "in_progress"] })
       .then(({ items, count }) => {
         if (controller.signal.aborted) return;
         setPopup((prev) =>
@@ -98,6 +97,27 @@ export default function MapComponent() {
         );
       });
   }
+
+  useEffect(() => {
+    return authStorage.subscribe(() => {
+      const nowLoggedIn = authStorage.isLoggedIn();
+      setIsLoggedIn(nowLoggedIn);
+      isLoggedInRef.current = nowLoggedIn;
+
+      const p = popupRef.current;
+      if (!p) return;
+
+      if (nowLoggedIn) {
+        if (!p.loading && p.issues.length === 0 && !p.error) {
+          loadIssues(p.roomId);
+        }
+      } else if (p.issues.length > 0) {
+        setPopup((prev) =>
+          prev ? { ...prev, issues: [], count: 0, error: null } : prev,
+        );
+      }
+    });
+  }, []);
 
   // Init map
   useEffect(() => {
@@ -184,24 +204,6 @@ export default function MapComponent() {
     };
   }, []);
 
-  // React to login state changes while popup is open
-  useEffect(() => {
-    if (!popup) return;
-    if (
-      isLoggedIn &&
-      !popup.loading &&
-      popup.issues.length === 0 &&
-      !popup.error
-    ) {
-      loadIssues(popup.roomId);
-    }
-    if (!isLoggedIn && popup.issues.length > 0) {
-      setPopup((prev) =>
-        prev ? { ...prev, issues: [], count: 0, error: null } : prev,
-      );
-    }
-  }, [isLoggedIn]);
-
   // Close on click off
   useEffect(() => {
     if (!popup) return;
@@ -209,7 +211,7 @@ export default function MapComponent() {
     const onOutsidePointerDown = (e: PointerEvent) => {
       if (justOpenedRef.current) return;
       const target = e.target as Node | null;
-      if (target && popupRef.current?.contains(target)) return;
+      if (target && popupElRef.current?.contains(target)) return;
       closePopup();
     };
 
@@ -269,7 +271,7 @@ export default function MapComponent() {
       {/* popup */}
       {popup && (
         <div
-          ref={popupRef}
+          ref={popupElRef}
           className="absolute z-30 bg-yale-blue/95 backdrop-blur-sm text-lavender-veil shadow-lg rounded-lg px-3 py-2 text-sm min-w-48 max-w-96"
           style={{
             left: popup.x,
