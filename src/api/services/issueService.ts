@@ -27,6 +27,7 @@ export const issueService = {
     return apiRequest<IssueCreated>(ENDPOINTS.issues.public.report(token), {
       method: "POST",
       body: JSON.stringify(issueInfo),
+      _skipAuth: true,
     });
   },
 
@@ -63,6 +64,7 @@ export const issueService = {
   trackIssue: async (token: string): Promise<IssueStatusOut> => {
     return apiRequest<IssueStatusOut>(ENDPOINTS.issues.public.track(token), {
       method: "GET",
+      _skipAuth: true,
     });
   },
 
@@ -76,6 +78,7 @@ export const issueService = {
     return apiRequest<PhotoOut>(ENDPOINTS.issues.public.uploadPhoto(token), {
       method: "POST",
       body: formData,
+      _skipAuth: true,
     });
   },
 
@@ -96,6 +99,7 @@ export const issueService = {
     return apiRequest<MapIssueOut[]>(ENDPOINTS.issues.public.getMapIssues, {
       method: "GET",
       query: params,
+      _skipAuth: true,
     });
   },
 

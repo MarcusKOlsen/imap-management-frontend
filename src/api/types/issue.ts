@@ -16,7 +16,7 @@ export interface ReportIssueRequest {
 }
 
 export interface ListIssuesParams {
-  status?: IssueStatus;
+  status?: IssueStatus[];
   building?: string;
   room?: string;
   category?: IssueCategory;
@@ -126,6 +126,7 @@ export interface IssueDetailOut extends IssueOut {
 export interface IssueStatusOut {
   id: number;
   category: IssueCategory;
+  subject: string;
   status: IssueStatus;
   room: RoomOut;
   created_at: string;
