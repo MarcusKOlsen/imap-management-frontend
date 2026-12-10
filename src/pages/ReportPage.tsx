@@ -277,7 +277,9 @@ export default function ReportPage() {
           </div>
 
           <label className="block mb-4">
-            <span className={labelClass}>Subject (No personal information) *</span>
+            <span className={labelClass}>
+              Subject (No personal information) *
+            </span>
             <input
               className={inputClass}
               value={values.subject}
