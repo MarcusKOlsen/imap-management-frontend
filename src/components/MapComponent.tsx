@@ -76,26 +76,24 @@ export default function MapComponent() {
       ? issueService
           .listIssues({ room: roomId, status: ["open", "in_progress"] })
           .then(({ items, count }) => ({
-            issues: items.map(
-              (i): PopupIssue => ({
-                id: i.id,
-                subject: i.subject,
-                category: i.category,
-                status: i.status,
-              }),
-            ),
-            count,
-          }))
-      : issueService.mapIssues({ room: roomId, status: ["open", "in_progress"] }).then((items) => ({
-          issues: items.map(
-            (i): PopupIssue => ({
+            issues: items.map((i): PopupIssue => ({
+              id: i.id,
               subject: i.subject,
               category: i.category,
               status: i.status,
-            }),
-          ),
-          count: items.length,
-        }));
+            })),
+            count,
+          }))
+      : issueService
+          .mapIssues({ room: roomId, status: ["open", "in_progress"] })
+          .then((items) => ({
+            issues: items.map((i): PopupIssue => ({
+              subject: i.subject,
+              category: i.category,
+              status: i.status,
+            })),
+            count: items.length,
+          }));
 
     request
       .then(({ issues, count }) => {
@@ -348,16 +346,16 @@ export default function MapComponent() {
                     <>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-medium truncate flex-1">
-                          {isLoggedIn && issue.id !== undefined 
-                          ? `ID: ${issue.id}: ${issue.subject}`
-                          : issue.subject}
+                          {isLoggedIn && issue.id !== undefined
+                            ? `ID: ${issue.id}: ${issue.subject}`
+                            : issue.subject}
                         </span>
                         <span className="text-[10px] uppercase opacity-70 shrink-0">
                           {issue.status}
                         </span>
                       </div>
                       <div className="text-[10px] opacity-70 mt-0.5">
-                          {issue.category}
+                        {issue.category}
                       </div>
                     </>
                   );
