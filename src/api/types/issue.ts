@@ -32,6 +32,8 @@ export interface ListIssuesParams {
 export interface MapIssueParams {
   building?: string;
   floor?: number;
+  room?: string;
+  status?: IssueStatus[];
 }
 
 // PATCH: only the fields you send are changed. The backend rejects null
