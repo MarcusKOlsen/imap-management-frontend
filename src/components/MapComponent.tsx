@@ -3,7 +3,6 @@ import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 
 import { authStorage } from "../api/authStorage";
 import { issueService } from "../api/services/issueService";
-import type { IssueOut } from "../api/types/issue";
 
 type RoomClickInfo = {
   roomId: string;
@@ -13,8 +12,16 @@ type RoomClickInfo = {
   y: number;
 };
 
+type PopupIssue = {
+  subject: string;
+  category: string;
+  status: string;
+  // Id needed for clickable link, and only for staff
+  id?: number;
+};
+
 type RoomPopupState = RoomClickInfo & {
-  issues: IssueOut[];
+  issues: PopupIssue[];
   count: number;
   loading: boolean;
   error: string | null;
@@ -65,13 +72,37 @@ export default function MapComponent() {
         : prev,
     );
 
-    issueService
-      .listIssues({ room: roomId, status: ["open", "in_progress"] })
-      .then(({ items, count }) => {
+    const request = isLoggedInRef.current
+      ? issueService
+          .listIssues({ room: roomId, status: ["open", "in_progress"] })
+          .then(({ items, count }) => ({
+            issues: items.map(
+              (i): PopupIssue => ({
+                id: i.id,
+                subject: i.subject,
+                category: i.category,
+                status: i.status,
+              }),
+            ),
+            count,
+          }))
+      : issueService.mapIssues({ room: roomId, status: ["open", "in_progress"] }).then((items) => ({
+          issues: items.map(
+            (i): PopupIssue => ({
+              subject: i.subject,
+              category: i.category,
+              status: i.status,
+            }),
+          ),
+          count: items.length,
+        }));
+
+    request
+      .then(({ issues, count }) => {
         if (controller.signal.aborted) return;
         setPopup((prev) =>
           prev && prev.roomId === roomId
-            ? { ...prev, issues: items, count, loading: false }
+            ? { ...prev, issues, count, loading: false }
             : prev,
         );
       })
@@ -105,17 +136,7 @@ export default function MapComponent() {
       isLoggedInRef.current = nowLoggedIn;
 
       const p = popupRef.current;
-      if (!p) return;
-
-      if (nowLoggedIn) {
-        if (!p.loading && p.issues.length === 0 && !p.error) {
-          loadIssues(p.roomId);
-        }
-      } else if (p.issues.length > 0) {
-        setPopup((prev) =>
-          prev ? { ...prev, issues: [], count: 0, error: null } : prev,
-        );
-      }
+      if (p) loadIssues(p.roomId);
     });
   }, []);
 
@@ -173,9 +194,7 @@ export default function MapComponent() {
             error: null,
           });
 
-          if (isLoggedInRef.current) {
-            loadIssues(roomId);
-          }
+          loadIssues(roomId);
         });
 
         const res = await fetch("/maps/dust2/map.geojson");
@@ -292,7 +311,7 @@ export default function MapComponent() {
 
           <div className="font-semibold pr-6">
             Room{" "}
-            {popup.count > 0 && isLoggedIn && (
+            {popup.count > 0 && (
               <span className="text-xs font-normal opacity-80">
                 · {popup.count} issue{popup.count === 1 ? "" : "s"}
               </span>
@@ -301,60 +320,66 @@ export default function MapComponent() {
           <div className="text-xs opacity-80 break-all">{popup.roomId}</div>
           <div className="text-xs opacity-80 mb-2">Level {popup.ordinal}</div>
 
-          {isLoggedIn && (
-            <div className="border-t border-white/15 pt-2">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-semibold uppercase tracking-wide opacity-70">
-                  Issues
-                </span>
-              </div>
-
-              {popup.loading && (
-                <div className="text-xs opacity-70 italic">Loading…</div>
-              )}
-
-              {popup.error && (
-                <div className="text-xs text-red-300">{popup.error}</div>
-              )}
-
-              {!popup.loading && !popup.error && popup.issues.length === 0 && (
-                <div className="text-xs opacity-70 italic">
-                  No issues reported.
-                </div>
-              )}
-
-              {popup.issues.length > 0 && (
-                <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto pr-1">
-                  {popup.issues.map((issue) => (
-                    <li key={issue.id}>
-                      <a
-                        href={`/issue/${issue.id}`}
-                        className="block rounded px-2 py-1 hover:bg-white/10 transition-colors"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium truncate flex-1">
-                            {issue.subject}
-                          </span>
-                          <span className="text-[10px] uppercase opacity-70 shrink-0">
-                            {issue.status}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[10px] opacity-70 mt-0.5">
-                          <span>{issue.category}</span>
-                          {issue.assignee && (
-                            <span>· {issue.assignee.username}</span>
-                          )}
-                          <span>
-                            · {new Date(issue.created_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
+          <div className="border-t border-white/15 pt-2">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs font-semibold uppercase tracking-wide opacity-70">
+                Issues
+              </span>
             </div>
-          )}
+
+            {popup.loading && (
+              <div className="text-xs opacity-70 italic">Loading…</div>
+            )}
+
+            {popup.error && (
+              <div className="text-xs text-red-300">{popup.error}</div>
+            )}
+
+            {!popup.loading && !popup.error && popup.issues.length === 0 && (
+              <div className="text-xs opacity-70 italic">
+                No issues reported.
+              </div>
+            )}
+
+            {popup.issues.length > 0 && (
+              <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto pr-1">
+                {popup.issues.map((issue, idx) => {
+                  const content = (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium truncate flex-1">
+                          {isLoggedIn && issue.id !== undefined 
+                          ? `ID: ${issue.id}: ${issue.subject}`
+                          : issue.subject}
+                        </span>
+                        <span className="text-[10px] uppercase opacity-70 shrink-0">
+                          {issue.status}
+                        </span>
+                      </div>
+                      <div className="text-[10px] opacity-70 mt-0.5">
+                          {issue.category}
+                      </div>
+                    </>
+                  );
+
+                  return (
+                    <li key={issue.id ?? idx}>
+                      {isLoggedIn && issue.id !== undefined ? (
+                        <a
+                          href={`/issue/${issue.id}`}
+                          className="block rounded px-2 py-1 hover:bg-white/10 transition-colors"
+                        >
+                          {content}
+                        </a>
+                      ) : (
+                        <div className="block rounded px-2 py-1">{content}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </div>
       )}
 
