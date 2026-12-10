@@ -27,7 +27,10 @@ async function apiRequest<T>(
 
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
+      if (value === undefined || value === null) return;
+      if (Array.isArray(value)) {
+        value.forEach((v) => url.searchParams.append(key, String(v)));
+      } else {
         url.searchParams.append(key, String(value));
       }
     });
