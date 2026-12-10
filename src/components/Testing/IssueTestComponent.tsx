@@ -84,7 +84,7 @@ export default function IssueTestComponent() {
 
         case "listIssues":
           response = await issueService.listIssues({
-            status: (values.status || undefined) as IssueStatus | undefined,
+            status: (values.status || undefined) as IssueStatus[] | undefined,
             building: values.building || undefined,
             room: values.room || undefined,
             category: (values.category || undefined) as
