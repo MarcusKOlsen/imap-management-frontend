@@ -3,7 +3,7 @@
     "features": [
         {
             "type": "Feature",
-            "id": "building-1",
+            "id": "BUILDING-1",
             "feature_type": "building",
             "geometry": {
                 "type": "Polygon",
@@ -41,7 +41,7 @@
         },
         {
             "type": "Feature",
-            "id": "level-0",
+            "id": "LEVEL-0",
             "feature_type": "level",
             "geometry": {
                 "type": "Polygon",
@@ -84,7 +84,7 @@
         },
         {
             "type": "Feature",
-            "id": "level-1",
+            "id": "LEVEL-1",
             "feature_type": "level",
             "geometry": {
                 "type": "Polygon",
@@ -127,7 +127,7 @@
         },
         {
             "type": "Feature",
-            "id": "hall-0",
+            "id": "HALL-0",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -167,7 +167,7 @@
         },
         {
             "type": "Feature",
-            "id": "room-a",
+            "id": "ROOM-A",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -207,7 +207,7 @@
         },
         {
             "type": "Feature",
-            "id": "room-b",
+            "id": "ROOM-B",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -247,7 +247,7 @@
         },
         {
             "type": "Feature",
-            "id": "room-c",
+            "id": "ROOM-C",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -287,7 +287,7 @@
         },
         {
             "type": "Feature",
-            "id": "room-d",
+            "id": "ROOM-D",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -327,7 +327,7 @@
         },
         {
             "type": "Feature",
-            "id": "closet",
+            "id": "CLOSET",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -367,7 +367,7 @@
         },
         {
             "type": "Feature",
-            "id": "elevator-0",
+            "id": "ELEVATOR-0",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -407,7 +407,7 @@
         },
         {
             "type": "Feature",
-            "id": "stairs-0",
+            "id": "STAIRS-0",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -447,7 +447,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-a",
+            "id": "DOOR-A",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -472,7 +472,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-b",
+            "id": "DOOR-B",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -497,7 +497,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-c",
+            "id": "DOOR-C",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -522,7 +522,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-d",
+            "id": "DOOR-D",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -547,7 +547,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-lift-0",
+            "id": "DOOR-LIFT-0",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -572,7 +572,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-stairs-0",
+            "id": "DOOR-STAIRS-0",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -597,7 +597,7 @@
         },
         {
             "type": "Feature",
-            "id": "hall-1",
+            "id": "HALL-1",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -637,7 +637,7 @@
         },
         {
             "type": "Feature",
-            "id": "room-e",
+            "id": "ROOM-E",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -677,7 +677,7 @@
         },
         {
             "type": "Feature",
-            "id": "room-f",
+            "id": "ROOM-F",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -717,7 +717,7 @@
         },
         {
             "type": "Feature",
-            "id": "elevator-1",
+            "id": "ELEVATOR-1",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -757,7 +757,7 @@
         },
         {
             "type": "Feature",
-            "id": "stairs-1",
+            "id": "STAIRS-1",
             "feature_type": "unit",
             "geometry": {
                 "type": "Polygon",
@@ -797,7 +797,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-e",
+            "id": "DOOR-E",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -822,7 +822,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-f",
+            "id": "DOOR-F",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -847,7 +847,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-lift-1",
+            "id": "DOOR-LIFT-1",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
@@ -872,7 +872,7 @@
         },
         {
             "type": "Feature",
-            "id": "door-stairs-1",
+            "id": "DOOR-STAIRS-1",
             "feature_type": "opening",
             "geometry": {
                 "type": "LineString",
