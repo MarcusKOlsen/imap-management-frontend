@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 
 import { authStorage } from "../api/authStorage";
@@ -29,6 +29,22 @@ type RoomPopupState = RoomClickInfo & {
   reportToken?: string;
 };
 
+function attentionLevel(count: number): "low" | "med" | "high" | null {
+  if (count <= 0) return null;
+  if (count === 1) return "low";
+  if (count === 2) return "med";
+  return "high";
+}
+
+function buildAttentionBatch(
+  counts: Map<string, number>,
+): Array<[string, "low" | "med" | "high" | null]> {
+  return Array.from(counts.entries()).map(([roomId, count]) => [
+    roomId,
+    attentionLevel(count),
+  ]);
+}
+
 export default function MapComponent() {
   const ZOOMFACTOR = 0.25;
 
@@ -52,6 +68,7 @@ export default function MapComponent() {
   const [activeLevel, setActiveLevel] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [popup, setPopup] = useState<RoomPopupState | null>(null);
+  const [mapReady, setMapReady] = useState(false);
 
   const popupRef = useRef<RoomPopupState | null>(null);
   useEffect(() => {
@@ -84,54 +101,6 @@ export default function MapComponent() {
         );
       })
       .catch(() => {});
-  }
-
-  function attentionLevel(count: number): "low" | "med" | "high" | null {
-    if (count <= 0) return null;
-    if (count === 1) return "low";
-    if (count === 2) return "med";
-    return "high";
-  }
-
-  function buildAttentionBatch(
-    counts: Map<string, number>,
-  ): Array<[string, "low" | "med" | "high" | null]> {
-    return Array.from(counts.entries()).map(([roomId, count]) => [
-      roomId,
-      attentionLevel(count),
-    ]);
-  }
-
-  function refreshRoomAttention() {
-    const map = mapRef.current;
-    if (!map) return;
-
-    const request = isLoggedInRef.current
-      ? issueService
-          .listIssues({
-            status: ["open", "in_progress"],
-          })
-          .then(({ items }) => items.map((i) => i.room.code))
-      : issueService
-          .mapIssues({ status: ["open", "in_progress"] })
-          .then((items) => items.map((i) => i.room.code));
-
-    request
-      .then((roomCodes) => {
-        const counts = new Map<string, number>();
-        for (const code of roomCodes) {
-          counts.set(code, (counts.get(code) ?? 0) + 1);
-        }
-        map.setRoomAttentionBatch(buildAttentionBatch(counts));
-      })
-      .catch((err) => {
-        // Clear all pins on session expired or network error
-        if (err instanceof Error && err.message === "Session expired") {
-          map.setRoomAttentionBatch([]);
-          return;
-        }
-        console.error("Failed to refresh room attention:", err);
-      });
   }
 
   function loadIssues(roomId: string) {
@@ -200,6 +169,48 @@ export default function MapComponent() {
       });
   }
 
+  const refreshRoomAttention = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const request = isLoggedInRef.current
+      ? issueService
+          .listIssues({
+            status: ["open", "in_progress"],
+          })
+          .then(({ items }) => items.map((i) => i.room.code))
+      : issueService
+          .mapIssues({ status: ["open", "in_progress"] })
+          .then((items) => items.map((i) => i.room.code));
+
+    request
+      .then((roomCodes) => {
+        const counts = new Map<string, number>();
+        for (const code of roomCodes) {
+          counts.set(code, (counts.get(code) ?? 0) + 1);
+        }
+        try {
+          map.setRoomAttentionBatch(buildAttentionBatch(counts));
+        } catch (err) {
+          console.warn("Room attention batch rejected:", err);
+          for (const [roomId, count] of counts) {
+            try {
+              map.setRoomAttention(roomId, attentionLevel(count));
+            } catch {
+              // unknown room
+            }
+          }
+        }
+      })
+      .catch((err) => {
+        if (err instanceof Error && err.message === "Session expired") {
+          map.setRoomAttentionBatch([]);
+          return;
+        }
+        console.error("Failed to refresh room attention:", err);
+      });
+  }, []);
+
   useEffect(() => {
     return authStorage.subscribe(() => {
       const nowLoggedIn = authStorage.isLoggedIn();
@@ -216,7 +227,7 @@ export default function MapComponent() {
         }
       }
     });
-  }, []);
+  }, [refreshRoomAttention]);
 
   // Init map
   useEffect(() => {
@@ -290,8 +301,7 @@ export default function MapComponent() {
 
         setLevels(Array.from(map.levels()));
         setActiveLevel(map.level());
-
-        refreshRoomAttention();
+        setMapReady(true);
       } catch (err) {
         if (cancelled) return;
         console.error("Map init failed:", err);
@@ -308,8 +318,15 @@ export default function MapComponent() {
       fetchAbortRef.current?.abort();
       reportFetchAbortRef.current?.abort();
       mapRef.current = null;
+      setMapReady(false);
     };
   }, []);
+
+  // Add pins once map ready
+  useEffect(() => {
+    if (!mapReady) return;
+    refreshRoomAttention();
+  }, [mapReady, refreshRoomAttention]);
 
   // Close on click off
   useEffect(() => {
