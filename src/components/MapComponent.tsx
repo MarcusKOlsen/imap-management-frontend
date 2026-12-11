@@ -3,6 +3,7 @@ import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 
 import { authStorage } from "../api/authStorage";
 import { issueService } from "../api/services/issueService";
+import { roomService } from "../api/services/roomService";
 
 type RoomClickInfo = {
   roomId: string;
@@ -25,6 +26,7 @@ type RoomPopupState = RoomClickInfo & {
   count: number;
   loading: boolean;
   error: string | null;
+  reportToken?: string;
 };
 
 export default function MapComponent() {
@@ -38,6 +40,7 @@ export default function MapComponent() {
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   const justOpenedRef = useRef(false);
   const fetchAbortRef = useRef<AbortController | null>(null);
+  const reportFetchAbortRef = useRef<AbortController | null>(null);
 
   const [isLoggedIn, setIsLoggedIn] = useState(() => authStorage.isLoggedIn());
   const isLoggedInRef = useRef(isLoggedIn);
@@ -58,7 +61,29 @@ export default function MapComponent() {
   function closePopup() {
     fetchAbortRef.current?.abort();
     fetchAbortRef.current = null;
+    reportFetchAbortRef.current?.abort();
+    reportFetchAbortRef.current = null;
     setPopup(null);
+  }
+
+  function fetchReportToken(roomId: string) {
+    reportFetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    reportFetchAbortRef.current = controller;
+
+    roomService
+      .searchRooms({ search: roomId, limit: 1 })
+      .then(({ items }) => {
+        if (controller.signal.aborted) return;
+        const match = items.find((r) => r.code === roomId);
+        if (!match) return;
+        setPopup((prev) =>
+          prev && prev.roomId === roomId
+            ? { ...prev, reportToken: match.qr_token }
+            : prev,
+        );
+      })
+      .catch(() => {});
   }
 
   function loadIssues(roomId: string) {
@@ -134,7 +159,12 @@ export default function MapComponent() {
       isLoggedInRef.current = nowLoggedIn;
 
       const p = popupRef.current;
-      if (p) loadIssues(p.roomId);
+      if (p) {
+        loadIssues(p.roomId);
+        if (!nowLoggedIn && !p.reportToken) {
+          fetchReportToken(p.roomId);
+        }
+      }
     });
   }, []);
 
@@ -181,6 +211,9 @@ export default function MapComponent() {
             justOpenedRef.current = false;
           });
 
+          reportFetchAbortRef.current?.abort();
+          reportFetchAbortRef.current = null;
+
           setPopup({
             roomId,
             ordinal,
@@ -193,6 +226,10 @@ export default function MapComponent() {
           });
 
           loadIssues(roomId);
+
+          if (!isLoggedInRef.current) {
+            fetchReportToken(roomId);
+          }
         });
 
         const res = await fetch("/maps/dust2/map.geojson");
@@ -217,6 +254,7 @@ export default function MapComponent() {
       }
       removePointerDown?.();
       fetchAbortRef.current?.abort();
+      reportFetchAbortRef.current?.abort();
       mapRef.current = null;
     };
   }, []);
@@ -378,6 +416,17 @@ export default function MapComponent() {
               </ul>
             )}
           </div>
+
+          {!isLoggedIn && popup.reportToken && (
+            <div className="border-t border-white/15 pt-2 mt-2">
+              <a
+                href={`/report/${popup.reportToken}`}
+                className="block w-full text-center rounded px-3 py-1.5 text-xs font-semibold uppercase tracking-wide bg-soft-periwinkle text-white hover:bg-soft-periwinkle/80 transition-colors"
+              >
+                Report
+              </a>
+            </div>
+          )}
         </div>
       )}
 
