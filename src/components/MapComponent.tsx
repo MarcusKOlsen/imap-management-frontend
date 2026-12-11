@@ -6,7 +6,6 @@ import { authStorage } from "../api/authStorage";
 import { issueService } from "../api/services/issueService";
 import { roomService } from "../api/services/roomService";
 
-
 type RoomClickInfo = {
   roomId: string;
   ordinal: number;
