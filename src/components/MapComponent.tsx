@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 
 import { authStorage } from "../api/authStorage";
@@ -29,8 +30,27 @@ type RoomPopupState = RoomClickInfo & {
   reportToken?: string;
 };
 
+function attentionLevel(count: number): "low" | "med" | "high" | null {
+  if (count <= 0) return null;
+  if (count === 1) return "low";
+  if (count === 2) return "med";
+  return "high";
+}
+
+function buildAttentionBatch(
+  counts: Map<string, number>,
+): Array<[string, "low" | "med" | "high" | null]> {
+  return Array.from(counts.entries()).map(([roomId, count]) => [
+    roomId,
+    attentionLevel(count),
+  ]);
+}
+
 export default function MapComponent() {
   const ZOOMFACTOR = 0.25;
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLElement>(null);
@@ -52,6 +72,8 @@ export default function MapComponent() {
   const [activeLevel, setActiveLevel] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [popup, setPopup] = useState<RoomPopupState | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+  const [hasRoute, setHasRoute] = useState(false);
 
   const popupRef = useRef<RoomPopupState | null>(null);
   useEffect(() => {
@@ -152,11 +174,55 @@ export default function MapComponent() {
       });
   }
 
+  const refreshRoomAttention = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const request = isLoggedInRef.current
+      ? issueService
+          .listIssues({
+            status: ["open", "in_progress"],
+          })
+          .then(({ items }) => items.map((i) => i.room.code))
+      : issueService
+          .mapIssues({ status: ["open", "in_progress"] })
+          .then((items) => items.map((i) => i.room.code));
+
+    request
+      .then((roomCodes) => {
+        const counts = new Map<string, number>();
+        for (const code of roomCodes) {
+          counts.set(code, (counts.get(code) ?? 0) + 1);
+        }
+        try {
+          map.setRoomAttentionBatch(buildAttentionBatch(counts));
+        } catch (err) {
+          console.warn("Room attention batch rejected:", err);
+          for (const [roomId, count] of counts) {
+            try {
+              map.setRoomAttention(roomId, attentionLevel(count));
+            } catch {
+              // unknown room
+            }
+          }
+        }
+      })
+      .catch((err) => {
+        if (err instanceof Error && err.message === "Session expired") {
+          map.setRoomAttentionBatch([]);
+          return;
+        }
+        console.error("Failed to refresh room attention:", err);
+      });
+  }, []);
+
   useEffect(() => {
     return authStorage.subscribe(() => {
       const nowLoggedIn = authStorage.isLoggedIn();
       setIsLoggedIn(nowLoggedIn);
       isLoggedInRef.current = nowLoggedIn;
+
+      refreshRoomAttention();
 
       const p = popupRef.current;
       if (p) {
@@ -166,7 +232,7 @@ export default function MapComponent() {
         }
       }
     });
-  }, []);
+  }, [refreshRoomAttention]);
 
   // Init map
   useEffect(() => {
@@ -232,7 +298,7 @@ export default function MapComponent() {
           }
         });
 
-        const res = await fetch("/maps/dust2/map.geojson");
+        const res = await fetch("/maps/routing/map.geojson");
         if (!res.ok) throw new Error(`Failed to load GeoJSON: ${res.status}`);
 
         map.setImdf([await res.text()]);
@@ -240,6 +306,7 @@ export default function MapComponent() {
 
         setLevels(Array.from(map.levels()));
         setActiveLevel(map.level());
+        setMapReady(true);
       } catch (err) {
         if (cancelled) return;
         console.error("Map init failed:", err);
@@ -256,8 +323,37 @@ export default function MapComponent() {
       fetchAbortRef.current?.abort();
       reportFetchAbortRef.current?.abort();
       mapRef.current = null;
+      setMapReady(false);
+      setHasRoute(false);
     };
   }, []);
+
+  // Add pins once map ready
+  useEffect(() => {
+    if (!mapReady) return;
+    refreshRoomAttention();
+  }, [mapReady, refreshRoomAttention]);
+
+  // Handle route url params from ticket page
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    const params = new URLSearchParams(location.search);
+    const routeFrom = params.get("routeFrom");
+    const routeTo = params.get("routeTo");
+    if (!routeFrom || !routeTo) return;
+
+    try {
+      map.routeBetweenRooms(routeFrom, routeTo);
+      setActiveLevel(map.level());
+      setHasRoute(true);
+    } catch (err) {
+      console.error("Routing failed:", err);
+      setError(err instanceof Error ? err.message : "Failed to draw route");
+    }
+    navigate("/", { replace: true });
+  }, [location.search, mapReady, navigate]);
 
   // Close on click off
   useEffect(() => {
@@ -311,6 +407,17 @@ export default function MapComponent() {
   function zoomOut() {
     mapRef.current?.setZoom?.(1 - ZOOMFACTOR);
     mapRef.current?.resize?.();
+  }
+
+  function clearRoute() {
+    const map = mapRef.current;
+    if (!map) return;
+    try {
+      map.clearRoute();
+      setHasRoute(false);
+    } catch (err) {
+      console.error("Failed to clear route:", err);
+    }
   }
 
   return (
@@ -401,12 +508,20 @@ export default function MapComponent() {
                   return (
                     <li key={issue.id ?? idx}>
                       {isLoggedIn && issue.id !== undefined ? (
-                        <a
-                          href={`/issue/${issue.id}`}
-                          className="block rounded px-2 py-1 hover:bg-white/10 transition-colors"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/issue/${issue.id}`, {
+                              state:
+                                location.pathname === "/"
+                                  ? { background: location }
+                                  : undefined,
+                            })
+                          }
+                          className="block w-full text-left rounded px-2 py-1 hover:bg-white/10 transition-colors cursor-pointer"
                         >
                           {content}
-                        </a>
+                        </button>
                       ) : (
                         <div className="block rounded px-2 py-1">{content}</div>
                       )}
@@ -427,6 +542,18 @@ export default function MapComponent() {
               </a>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Clear route button */}
+      {hasRoute && (
+        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-30">
+          <button
+            onClick={clearRoute}
+            className="px-4 py-2 bg-yale-blue/95 backdrop-blur-sm text-lavender-veil text-sm font-semibold rounded-lg shadow-lg hover:bg-white/10 hover:text-white transition-colors"
+          >
+            Clear route
+          </button>
         </div>
       )}
 

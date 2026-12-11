@@ -5,6 +5,8 @@ import type { StaffRole, Me } from "../api/types/auth";
 import { issueService } from "../api/services/issueService";
 import { authService } from "../api/services/authService";
 import { IssueLogComponent } from "../components/IssueLogComponent";
+import RoomSelector from "../components/RoomSelectorComponent";
+import type { RoomSearchOut } from "../api/types/room";
 
 export default function TicketDetailsPage() {
   const navigate = useNavigate();
@@ -29,6 +31,8 @@ export default function TicketDetailsPage() {
   const [noteText, setNoteText] = useState("");
   const [isAddingNote, setIsAddingNote] = useState(false);
   const [noteError, setNoteError] = useState<string | null>(null);
+
+  const [routeFrom, setRouteFrom] = useState<RoomSearchOut | null>(null);
 
   const state = location.state as { background?: Location } | null;
   const isForeground = state?.background?.pathname === "/";
@@ -227,6 +231,27 @@ export default function TicketDetailsPage() {
 
   const sidebarControls = (
     <>
+      <div className="p-4 border-b border-gray-300 text-center">
+        <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
+          Route from
+        </p>
+        <RoomSelector value={routeFrom} onChange={setRouteFrom} />
+        <button
+          type="button"
+          onClick={() => {
+            if (!routeFrom || !issue) return;
+            const params = new URLSearchParams({
+              routeFrom: routeFrom.code,
+              routeTo: issue.room.code,
+            });
+            navigate(`/?${params.toString()}`);
+          }}
+          disabled={!routeFrom || !issue}
+          className="mt-2 bg-gray-700 hover:bg-gray-800 text-white text-xs py-1 px-4 rounded w-full disabled:opacity-50"
+        >
+          Show route
+        </button>
+      </div>
       <div className="p-4 border-b border-gray-300 text-center">
         <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
           Assigned
