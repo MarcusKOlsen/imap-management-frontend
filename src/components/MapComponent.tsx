@@ -297,7 +297,7 @@ export default function MapComponent() {
           }
         });
 
-        const res = await fetch("/maps/dust2/map.geojson");
+        const res = await fetch("/maps/routing/map.geojson");
         if (!res.ok) throw new Error(`Failed to load GeoJSON: ${res.status}`);
 
         map.setImdf([await res.text()]);
@@ -331,6 +331,26 @@ export default function MapComponent() {
     if (!mapReady) return;
     refreshRoomAttention();
   }, [mapReady, refreshRoomAttention]);
+
+  // Handle route url params from ticket page
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    const params = new URLSearchParams(location.search);
+    const routeFrom = params.get("routeFrom");
+    const routeTo = params.get("routeTo");
+    if (!routeFrom || !routeTo) return;
+
+    try {
+      map.routeBetweenRooms(routeFrom, routeTo);
+      setActiveLevel(map.level());
+    } catch (err) {
+      console.error("Routing failed:", err);
+      setError(err instanceof Error ? err.message : "Failed to draw route");
+    }
+    navigate("/", { replace: true });
+  }, [location.search, mapReady, navigate]);
 
   // Close on click off
   useEffect(() => {
