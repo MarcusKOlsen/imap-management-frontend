@@ -73,6 +73,7 @@ export default function MapComponent() {
   const [error, setError] = useState<string | null>(null);
   const [popup, setPopup] = useState<RoomPopupState | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const [hasRoute, setHasRoute] = useState(false);
 
   const popupRef = useRef<RoomPopupState | null>(null);
   useEffect(() => {
@@ -323,6 +324,7 @@ export default function MapComponent() {
       reportFetchAbortRef.current?.abort();
       mapRef.current = null;
       setMapReady(false);
+      setHasRoute(false);
     };
   }, []);
 
@@ -345,6 +347,7 @@ export default function MapComponent() {
     try {
       map.routeBetweenRooms(routeFrom, routeTo);
       setActiveLevel(map.level());
+      setHasRoute(true);
     } catch (err) {
       console.error("Routing failed:", err);
       setError(err instanceof Error ? err.message : "Failed to draw route");
@@ -404,6 +407,17 @@ export default function MapComponent() {
   function zoomOut() {
     mapRef.current?.setZoom?.(1 - ZOOMFACTOR);
     mapRef.current?.resize?.();
+  }
+
+  function clearRoute() {
+    const map = mapRef.current;
+    if (!map) return;
+    try {
+      map.clearRoute();
+      setHasRoute(false);
+    } catch (err) {
+      console.error("Failed to clear route:", err);
+    }
   }
 
   return (
@@ -528,6 +542,18 @@ export default function MapComponent() {
               </a>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Clear route button */}
+      {hasRoute && (
+        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-30">
+          <button
+            onClick={clearRoute}
+            className="px-4 py-2 bg-yale-blue/95 backdrop-blur-sm text-lavender-veil text-sm font-semibold rounded-lg shadow-lg hover:bg-white/10 hover:text-white transition-colors"
+          >
+            Clear route
+          </button>
         </div>
       )}
 
