@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import init, { setLogLevel, MapView } from "@mithe24/map-engine";
 
 import { authStorage } from "../api/authStorage";
 import { issueService } from "../api/services/issueService";
 import { roomService } from "../api/services/roomService";
+
 
 type RoomClickInfo = {
   roomId: string;
@@ -47,6 +49,9 @@ function buildAttentionBatch(
 
 export default function MapComponent() {
   const ZOOMFACTOR = 0.25;
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLElement>(null);
@@ -470,12 +475,20 @@ export default function MapComponent() {
                   return (
                     <li key={issue.id ?? idx}>
                       {isLoggedIn && issue.id !== undefined ? (
-                        <a
-                          href={`/issue/${issue.id}`}
-                          className="block rounded px-2 py-1 hover:bg-white/10 transition-colors"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/issue/${issue.id}`, {
+                              state:
+                                location.pathname === "/"
+                                  ? { background: location }
+                                  : undefined,
+                            })
+                          }
+                          className="block w-full text-left rounded px-2 py-1 hover:bg-white/10 transition-colors cursor-pointer"
                         >
                           {content}
-                        </a>
+                        </button>
                       ) : (
                         <div className="block rounded px-2 py-1">{content}</div>
                       )}
